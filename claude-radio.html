@@ -1094,6 +1094,12 @@ function startMeric() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
   navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: true } }).then(function (s) {
     var ctx = new (window.AudioContext || window.webkitAudioContext)();
+    /* 2. 12.: Chrome nechal měřič uspaný (ukazoval 0 %) → hlídač zamrznutí nikdy nezabral. Probudit hned i při každém kliknutí. */
+    var probud = function () { if (ctx.state !== 'running') ctx.resume().catch(function () {}); };
+    probud();
+    ['click', 'keydown', 'touchstart'].forEach(function (t) { document.addEventListener(t, probud, true); });
+    document.addEventListener('visibilitychange', probud);
+    setInterval(probud, 5000);
     var an = ctx.createAnalyser(); an.fftSize = 512;
     ctx.createMediaStreamSource(s).connect(an);
     var buf = new Uint8Array(an.fftSize);
@@ -1264,7 +1270,10 @@ setInterval(function () {
   if (Date.now() - posledniZivot < 1500) zvukSekund = 0;
   /* 27. 11. (Pavel: „vůbec mě nevnímá, volám Čůzo“): krátké volání (pár vteřin zvuku) bez výsledku = zamrzlé → obnovit do ~15 s; v tichu nejdéle po 60 s */
   var zamrzlo = zvukSekund >= 3 && Date.now() - posledniZivot > 15000;
-  var dlouhoTicho = Date.now() - posledniZivot > 60000;
+  /* 2. 12.: když hraje rádio, Chrome by měl pořád něco přepisovat – 15 s bez textu = zamrzlé, i když měřič zvuku nefunguje */
+  /*        (při hudbě bez slov to jen tiše restartuje, nehlásí „vypadává“) */
+  var hrajeBezTextu = audio && !audio.paused && !audio.muted && audio.volume > 0.03 && Date.now() - posledniZivot > 15000;
+  var dlouhoTicho = hrajeBezTextu || Date.now() - posledniZivot > 60000;
   if ((zamrzlo || dlouhoTicho) && !aiBezi && !posloucha && Date.now() > mluviDo) {
     if (zamrzlo) obnovRec_('zamrzlo');
     else { posledniZivot = Date.now(); zvukOd = 0; zvukSekund = 0; try { rec.abort(); } catch (x) {} }
