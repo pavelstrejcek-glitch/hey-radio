@@ -1723,14 +1723,19 @@ function vykresliFrontu() {
 }
 
 /* ---------- interpreti ---------- */
-var ZANRY = [['vse', 'Vše'], ['cz-klasika', 'Česká klasika'], ['cz', 'Česká scéna'], ['pohoda', 'Jazz & swing'], ['romantika', 'Itálie & Francie'], ['svet', 'Světové hity'], ['moje', '★ Přidaní']];
+var ZANRY = [['vse', 'Vše'], ['cz-klasika', 'Česká klasika'], ['cz', 'Česká scéna'], ['pohoda', 'Jazz & swing'], ['romantika', 'Itálie & Francie'], ['svet', 'Světové hity'], ['cz-country', 'Česká country'], ['country', 'Country'], ['moje', '★ Přidaní']];
 var INTERPRETI = [
   ['Karel Gott', 'cz-klasika'], ['Helena Vondráčková', 'cz-klasika'], ['Hana Zagorová', 'cz-klasika'], ['Marie Rottrová', 'cz-klasika'], ['Václav Neckář', 'cz-klasika'],
   ['Waldemar Matuška', 'cz-klasika'], ['Olympic', 'cz-klasika'], ['Michal David', 'cz-klasika'], ['Petra Janů', 'cz-klasika'], ['Jiří Schelinger', 'cz-klasika'],
   ['Kabát', 'cz'], ['Lucie', 'cz'], ['Chinaski', 'cz'], ['Mirai', 'cz'], ['Jelen', 'cz'], ['Divokej Bill', 'cz'], ['Žlutý pes', 'cz'], ['Kryštof', 'cz'], ['Tomáš Klus', 'cz'], ['Jaromír Nohavica', 'cz'],
   ['Frank Sinatra', 'pohoda'], ['Michael Bublé', 'pohoda'], ['Norah Jones', 'pohoda'], ['Diana Krall', 'pohoda'], ['Louis Armstrong', 'pohoda'], ['Ella Fitzgerald', 'pohoda'], ['Nat King Cole', 'pohoda'], ['Sade', 'pohoda'],
   ['Andrea Bocelli', 'romantika'], ['Eros Ramazzotti', 'romantika'], ['Adriano Celentano', 'romantika'], ['Toto Cutugno', 'romantika'], ['Édith Piaf', 'romantika'], ['Charles Aznavour', 'romantika'], ['Joe Dassin', 'romantika'], ['Zaz', 'romantika'],
-  ['ABBA', 'svet'], ['Queen', 'svet'], ['Elton John', 'svet'], ['Dire Straits', 'svet'], ['Eagles', 'svet'], ['Fleetwood Mac', 'svet'], ['Bee Gees', 'svet'], ['Phil Collins', 'svet'], ['Adele', 'svet'], ['Ed Sheeran', 'svet']
+  ['ABBA', 'svet'], ['Queen', 'svet'], ['Elton John', 'svet'], ['Dire Straits', 'svet'], ['Eagles', 'svet'], ['Fleetwood Mac', 'svet'], ['Bee Gees', 'svet'], ['Phil Collins', 'svet'], ['Adele', 'svet'], ['Ed Sheeran', 'svet'],
+  /* 2. 12. (Pavel): máme rádi country */
+  ['Michal Tučný', 'cz-country'], ['Pavel Bobek', 'cz-country'], ['Greenhorns', 'cz-country'], ['Fešáci', 'cz-country'], ['Rangers – Plavci', 'cz-country'],
+  ['Wabi Daněk', 'cz-country'], ['Jiří Grossmann', 'cz-country'], ['Pavel Brümer', 'cz-country'], ['Robert Křesťan a Druhá tráva', 'cz-country'], ['Hop Trop', 'cz-country'],
+  ['Johnny Cash', 'country'], ['Dolly Parton', 'country'], ['Kenny Rogers', 'country'], ['Willie Nelson', 'country'], ['John Denver', 'country'], ['Shania Twain', 'country'],
+  ['Garth Brooks', 'country'], ['Alan Jackson', 'country'], ['George Strait', 'country'], ['Chris Stapleton', 'country'], ['Luke Combs', 'country'], ['The Highwaymen', 'country']
 ];
 var mojiInterpreti = nacist('mojiInterpreti', []), skrytiInterpreti = nacist('skrytiInterpreti', []);
 var zanr = nacist('zanr', 'vse'), upravyInterpretu = false;
@@ -1797,6 +1802,10 @@ el('upravitInterpretyTl').onclick = function () {
 
 /* ---------- nálada (dlouhé mixy) ---------- */
 var NALADY = [
+  ['🤠', 'Česká country', 'česká country to nejlepší', ['#5a3a14', '#d39a4a']],
+  ['🎸', 'Country klasika', 'classic country songs greatest hits', ['#4a2a0d', '#c8823a']],
+  ['🐎', 'Country do baru', 'country bar music mix', ['#3a1f0d', '#b5652e']],
+  ['🎻', 'Bluegrass', 'bluegrass music best of', ['#2a3a14', '#8fae4a']],
   ['🎷', 'Jazz do vinárny', 'smooth jazz restaurant background music', ['#2a1906', '#c98a2b']],
   ['🔥', 'Krb a jazz', 'cozy fireplace jazz ambience', ['#3a0d0d', '#d0632f']],
   ['🎸', 'Bossa nova', 'bossa nova cafe music', ['#0d3a2a', '#47b37a']],
