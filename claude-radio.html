@@ -2007,7 +2007,7 @@ window.addEventListener('wheel', function (e) {
   var nadListou = e.target.closest && e.target.closest('#lista, #osdHlas');
   if (!pinch && !nadListou) return;
   e.preventDefault();
-  gestoSuma += pinch ? -e.deltaY * 4 : -e.deltaY;
+  gestoSuma += pinch ? -e.deltaY * 4 : e.deltaY;          /* 2. 12. (Pavel): tah prsty dolů = tišeji, nahoru = hlasitěji */
   var krok = 60;
   while (gestoSuma >= krok) { gestoSuma -= krok; zmenHlasitostGestem(0.05); }
   while (gestoSuma <= -krok) { gestoSuma += krok; zmenHlasitostGestem(-0.05); }
