@@ -2,122 +2,368 @@
 <html lang="cs">
 <head>
 <meta charset="utf-8">
-<title>Hey rádio</title>
+<title>📻 Hey rádio</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#14161c; --karta:#1f232c; --txt:#eef0f4; --sed:#9aa3b2; --akc:#f2b134; --ok:#3ecf8e; --err:#ff6b6b; }
+  /* 2. 12. 2026 (Pavel): vinárna – ovládání myší přes celou obrazovku, hlas jen jako doplněk */
+  :root {
+    --bg:#120a0e; --bg2:#1b1015; --karta:#241820; --karta2:#2e1f29; --linka:#3d2a35;
+    --txt:#f6eee6; --sed:#b8a7a0; --akc:#e0b15a; --vino:#8c1d40; --ok:#3ecf8e; --err:#ff6b6b;
+    --lista:150px; --hlava:96px; --menu:168px;
+    --serif:'Playfair Display', Georgia, 'Times New Roman', serif;
+    --sans:'Inter', -apple-system, 'Segoe UI', Roboto, sans-serif;
+  }
   * { box-sizing:border-box; }
-  body { margin:0; font-family:-apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--txt); }
-  .obal { max-width:720px; margin:0 auto; padding:28px 20px 40px; }
-  h1 { margin:0 0 4px; font-size:28px; }
-  .pod { color:var(--sed); margin:0 0 22px; font-size:15px; }
-  .start { width:100%; padding:22px; font-size:22px; font-weight:700; border:0; border-radius:14px; background:var(--akc); color:#1a1a1a; cursor:pointer; }
-  .start[hidden] { display:none; }
-  .stav { display:flex; align-items:center; gap:18px; background:var(--karta); border-radius:14px; padding:18px 20px; margin:18px 0; }
-  .tecka { width:46px; height:46px; border-radius:50%; background:var(--sed); flex:none; display:flex; align-items:center; justify-content:center; font-size:22px; }
+  html, body { height:100%; }
+  body { margin:0; font-family:var(--sans); color:var(--txt); overflow:hidden;
+    background: radial-gradient(1200px 700px at 85% -10%, rgba(140,29,64,.35), transparent 60%),
+                radial-gradient(900px 600px at -10% 110%, rgba(224,177,90,.12), transparent 60%), var(--bg); }
+  button { font-family:inherit; color:inherit; cursor:pointer; }
+  [hidden] { display:none !important; }
+  #start { display:none !important; }
+
+  .app { height:100vh; display:grid; grid-template-columns:var(--menu) 1fr; grid-template-rows:var(--hlava) 1fr var(--lista); }
+
+  /* ---------- hlavička ---------- */
+  .hlava { grid-column:1 / 3; display:flex; align-items:center; gap:24px; padding:0 28px; border-bottom:1px solid rgba(255,255,255,.06); background:rgba(18,10,14,.55); backdrop-filter:blur(8px); }
+  .znacka { display:flex; align-items:center; gap:14px; min-width:260px; }
+  .znacka .logo { width:62px; height:62px; border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:30px; background:linear-gradient(135deg, var(--vino), #4a0f22); box-shadow:0 6px 20px rgba(140,29,64,.45); }
+  .znacka .jmeno { font-family:var(--serif); font-size:28px; font-weight:700; letter-spacing:.01em; }
+  .znacka .podtitul { color:var(--sed); font-size:13px; letter-spacing:.14em; text-transform:uppercase; }
+  .hodiny { margin:0 auto; text-align:center; }
+  .hodiny #cas { font-family:var(--serif); font-size:46px; font-weight:700; line-height:1; }
+  .hodiny #datum { color:var(--sed); font-size:16px; margin-top:4px; }
+  .hodiny #datum::first-letter { text-transform:uppercase; }
+  .hlava-prava { display:flex; align-items:center; gap:12px; min-width:260px; justify-content:flex-end; }
+  .casovace { background:rgba(224,177,90,.12); border:1px solid rgba(224,177,90,.5); color:var(--akc); border-radius:999px; padding:8px 14px; font-size:14px; white-space:nowrap; }
+  .hlasTl { display:flex; align-items:center; gap:12px; background:var(--karta); border:1px solid var(--linka); border-radius:999px; padding:8px 16px 8px 8px; max-width:340px; text-align:left; }
+  .hlasTl:hover { border-color:var(--akc); }
+  .hlasTl.on { border-color:rgba(62,207,142,.6); }
+  .hlasPopis { display:flex; flex-direction:column; min-width:0; }
+  .hlasPopis b { font-size:16px; font-weight:600; }
+  .hlasPopis #stavText { font-size:14px; color:var(--sed); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:220px; }
+  .tecka { width:48px; height:48px; border-radius:50%; background:#4a3a42; flex:none; display:flex; align-items:center; justify-content:center; font-size:22px; }
   .tecka::after { content:'🎙'; }
   .tecka.posloucha { background:var(--ok); animation:vlna 1.6s infinite; }
-  .tecka.ceka { background:var(--akc); animation:pulz 0.8s infinite alternate; }
+  .tecka.ceka { background:var(--akc); animation:pulz .8s infinite alternate; }
   .tecka.chyba { background:var(--err); }
-  @keyframes pulz { from { opacity:.4 } to { opacity:1 } }
-  .stavText { font-size:20px; font-weight:600; }
-  .hraje { background:var(--karta); border-radius:14px; padding:18px; margin-bottom:18px; }
-  .hraje .nadpis { color:var(--sed); font-size:13px; text-transform:uppercase; letter-spacing:.08em; }
-  .hraje .stanice { font-size:26px; font-weight:700; margin-top:4px; }
-  .stanice-tl { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-bottom:18px; }
-  .stanice-tl button, .ovl button { padding:16px; font-size:17px; border-radius:12px; border:1px solid #333a47; background:var(--karta); color:var(--txt); cursor:pointer; }
-  .stanice-tl button.on { border-color:var(--akc); background:#2b2617; }
-  .ovl { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:12px; }
-  .hlas { display:flex; align-items:center; gap:12px; margin-bottom:22px; color:var(--sed); }
-  .hlas input { flex:1; }
-  .napoveda { background:var(--karta); border-radius:14px; padding:16px 18px; font-size:15px; line-height:1.6; }
-  .napoveda b { color:var(--akc); }
-  .casovace { background:#2b2617; border:1px solid var(--akc); border-radius:12px; padding:12px 16px; margin-bottom:14px; font-size:16px; }
-  .casovace[hidden] { display:none; }
-  .prekryv { position:fixed; inset:0; background:rgba(10,12,18,.82); display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:50; }
-  .prekryv[hidden] { display:none; }
+  .miniMic { width:44px; height:10px; background:#3a2b33; border-radius:5px; overflow:hidden; }
+  .hlasTl:not(.on) .miniMic { display:none; }
+  .miniMic #micLevel { display:block; height:100%; width:0; background:linear-gradient(90deg, var(--ok), var(--akc), var(--err)); transition:width .08s; }
+  .ikonaTl { width:64px; height:64px; border-radius:18px; border:1px solid var(--linka); background:var(--karta); font-size:28px; }
+  .ikonaTl:hover { border-color:var(--akc); }
+
+  /* ---------- menu vlevo ---------- */
+  .menu { display:flex; flex-direction:column; gap:8px; padding:18px 12px; border-right:1px solid rgba(255,255,255,.06); background:rgba(18,10,14,.4); overflow:auto; }
+  .menu button { display:flex; flex-direction:column; align-items:center; gap:8px; padding:20px 6px; border:0; border-radius:22px; background:transparent; color:var(--sed); font-size:18px; font-weight:600; transition:background .15s, color .15s; }
+  .menu button span { font-size:44px; line-height:1; filter:grayscale(.35); transition:transform .15s, filter .15s; }
+  .menu button:hover { background:rgba(255,255,255,.05); color:var(--txt); }
+  .menu button.on { background:linear-gradient(160deg, rgba(140,29,64,.75), rgba(140,29,64,.35)); color:var(--txt); box-shadow:inset 0 0 0 1px rgba(224,177,90,.35); }
+  .menu button.on span { filter:none; transform:scale(1.08); }
+
+  /* ---------- obsah ---------- */
+  .obsah { position:relative; overflow:hidden; }
+  .sekce { position:absolute; inset:0; overflow:auto; padding:28px 36px 40px; display:none; }
+  .sekce.on { display:block; animation:objev .25s ease; }
+  @keyframes objev { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+  .nadpisSekce { display:flex; align-items:flex-end; gap:18px; flex-wrap:wrap; margin-bottom:22px; }
+  .nadpisSekce h2 { font-family:var(--serif); font-size:48px; margin:0; line-height:1; }
+  .nadpisSekce p { margin:0 0 4px; color:var(--sed); font-size:19px; flex:1; min-width:240px; }
+  .tl2 { padding:16px 24px; border-radius:16px; border:1px solid var(--linka); background:var(--karta); font-size:19px; font-weight:600; white-space:nowrap; }
+  .tl2:hover { border-color:var(--akc); }
+  .tl2.on { background:var(--akc); color:#22140b; border-color:var(--akc); }
+
+  .mrizka { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:22px; }
+  .mrizka.velka { grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); }
+  .dlazdice { position:relative; aspect-ratio:16/10; border:0; border-radius:20px; padding:18px; text-align:left; display:flex; flex-direction:column; justify-content:flex-end; overflow:hidden;
+    box-shadow:0 10px 28px rgba(0,0,0,.35); transition:transform .15s, box-shadow .15s; isolation:isolate; }
+  .dlazdice::before { content:''; position:absolute; inset:0; background:linear-gradient(180deg, transparent 35%, rgba(0,0,0,.45)); z-index:-1; }
+  .dlazdice:hover { transform:translateY(-3px) scale(1.02); box-shadow:0 16px 36px rgba(0,0,0,.5); }
+  .dlazdice:active { transform:scale(.98); }
+  .dlazdice .emo { position:absolute; top:16px; left:18px; font-size:54px; filter:drop-shadow(0 3px 6px rgba(0,0,0,.4)); }
+  .dlazdice .mono { position:absolute; top:10px; right:18px; font-family:var(--serif); font-size:84px; font-weight:700; opacity:.28; line-height:1; }
+  .dlazdice .jm { font-size:28px; font-weight:700; line-height:1.15; text-shadow:0 2px 8px rgba(0,0,0,.45); }
+  .dlazdice .pop { font-size:16px; opacity:.85; margin-top:4px; }
+  .dlazdice.on { box-shadow:0 0 0 3px var(--akc), 0 16px 36px rgba(0,0,0,.5); }
+  .dlazdice .eq { position:absolute; top:18px; right:18px; display:none; gap:4px; align-items:flex-end; height:28px; }
+  .dlazdice.on .eq { display:flex; }
+  .eq i { width:6px; background:var(--akc); border-radius:3px; animation:eq 1s infinite ease-in-out; }
+  .eq i:nth-child(2) { animation-delay:-.35s; } .eq i:nth-child(3) { animation-delay:-.7s; }
+  @keyframes eq { 0%,100% { height:6px; } 50% { height:28px; } }
+  .dlazdice .smaz { position:absolute; top:10px; right:10px; width:52px; height:52px; border-radius:50%; background:rgba(0,0,0,.7); border:1px solid rgba(255,255,255,.4); display:none; align-items:center; justify-content:center; font-size:24px; }
+  .upravy .dlazdice .smaz { display:flex; }
+  .dlazdice.pridat { background:transparent; border:2px dashed var(--linka); box-shadow:none; align-items:center; justify-content:center; color:var(--sed); font-size:18px; font-weight:600; }
+  .dlazdice.pridat::before { display:none; }
+  .dlazdice.pridat:hover { border-color:var(--akc); color:var(--akc); }
+
+  .cipy { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px; }
+  .cip { padding:14px 26px; border-radius:999px; border:1px solid var(--linka); background:var(--karta); font-size:19px; font-weight:600; color:var(--sed); }
+  .cip:hover { color:var(--txt); }
+  .cip.on { background:var(--txt); color:var(--bg); border-color:var(--txt); }
+
+  .pole { display:flex; gap:12px; margin-bottom:18px; flex-wrap:wrap; }
+  .pole input { flex:1; min-width:280px; padding:22px 26px; font-size:26px; border-radius:18px; border:1px solid var(--linka); background:var(--karta); color:var(--txt); font-family:inherit; outline:none; }
+  .pole input:focus { border-color:var(--akc); box-shadow:0 0 0 3px rgba(224,177,90,.2); }
+  .pole .hlavni { padding:0 36px; border-radius:18px; border:0; background:var(--akc); color:#22140b; font-size:22px; font-weight:700; }
+  .pole .hlavni:hover { filter:brightness(1.08); }
+
+  .blok { margin-top:30px; }
+  .blok h3 { font-family:var(--serif); font-size:26px; margin:0 0 14px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .blok h3 small { font-family:var(--sans); font-size:14px; color:var(--sed); font-weight:400; }
+  .karty { display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:22px; }
+  .karta-v { border:0; padding:0; background:var(--karta); border-radius:16px; overflow:hidden; text-align:left; box-shadow:0 8px 22px rgba(0,0,0,.3); transition:transform .15s; }
+  .karta-v:hover { transform:translateY(-3px); }
+  .karta-v .nahled { position:relative; display:block; aspect-ratio:16/9; background:#000; }
+  .karta-v img { width:100%; height:100%; object-fit:cover; display:block; }
+  .karta-v .delka { position:absolute; right:8px; bottom:8px; background:rgba(0,0,0,.8); padding:3px 8px; border-radius:6px; font-size:13px; font-weight:600; }
+  .karta-v .hrajIkona { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:60px; background:rgba(0,0,0,.35); opacity:0; transition:opacity .15s; }
+  .karta-v:hover .hrajIkona { opacity:1; }
+  .karta-v .nazevV { display:block; padding:14px 16px 16px; font-size:18px; font-weight:600; line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .karta-v.hraje { box-shadow:0 0 0 3px var(--akc), 0 8px 22px rgba(0,0,0,.3); }
+  .karta-v.hraje .hrajIkona { opacity:1; background:rgba(140,29,64,.45); }
+  .karta-v.hraje .hrajIkona::after { content:'hraje'; position:absolute; top:10px; left:10px; font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; background:var(--akc); color:#22140b; padding:3px 8px; border-radius:6px; }
+  .nacitam, .prazdno { color:var(--sed); font-size:18px; padding:24px 0; display:flex; align-items:center; gap:14px; }
+  .spinner { width:26px; height:26px; border-radius:50%; border:3px solid var(--linka); border-top-color:var(--akc); animation:toc .8s linear infinite; }
+  @keyframes toc { to { transform:rotate(360deg); } }
+  .pozn { color:var(--sed); font-size:15px; line-height:1.6; margin-top:26px; max-width:900px; }
+
+  .pisnicky { margin-top:30px; background:var(--karta); border-radius:16px; padding:16px 20px; font-size:15px; line-height:1.8; max-width:900px; }
+  .pisnicky .nadpis { color:var(--sed); font-size:13px; text-transform:uppercase; letter-spacing:.1em; margin-bottom:6px; }
+
+  /* ---------- spodní přehrávač ---------- */
+  .lista { grid-column:1 / 3; display:flex; align-items:center; gap:24px; padding:0 28px; border-top:1px solid rgba(255,255,255,.07); background:rgba(14,8,11,.88); backdrop-filter:blur(12px); z-index:46; }
+  .artwork { width:112px; height:112px; border-radius:16px; flex:none; display:flex; align-items:center; justify-content:center; font-size:40px; background:var(--karta2) center/cover no-repeat; box-shadow:0 6px 18px rgba(0,0,0,.4); }
+  .coHraje { flex:1; min-width:170px; }
+  .coHraje .titul { font-size:28px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .coHraje .podtitul2 { color:var(--sed); font-size:17px; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .prubeh { display:flex; align-items:center; gap:12px; margin-top:10px; font-size:16px; color:var(--sed); font-variant-numeric:tabular-nums; }
+  .pruh { flex:1; height:14px; background:#3a2b33; border-radius:4px; cursor:pointer; position:relative; }
+  .pruh div { height:100%; width:0; background:var(--akc); border-radius:4px; }
+  .ovladani { display:flex; align-items:center; gap:10px; }
+  .ovladani button { width:76px; height:76px; border-radius:50%; border:1px solid var(--linka); background:var(--karta); font-size:30px; }
+  .ovladani button:hover { border-color:var(--akc); }
+  .ovladani button.velke { width:100px; height:100px; font-size:42px; background:var(--akc); color:#22140b; border:0; box-shadow:0 8px 22px rgba(224,177,90,.3); }
+  .ovladani2 { display:flex; gap:8px; }
+  .ovladani2 .tl2 { width:96px; height:84px; padding:6px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; font-size:14px; line-height:1.1; white-space:normal; text-align:center; }
+  .ovladani2 .tl2 i { font-style:normal; font-size:30px; line-height:1; }
+  .hlas { display:flex; align-items:center; gap:12px; flex:0 1 440px; min-width:300px; }
+  .hlas button { width:72px; height:72px; border-radius:50%; border:1px solid var(--linka); background:var(--karta); font-size:30px; }
+  .hlas input[type=range] { flex:1; accent-color:var(--akc); height:44px; cursor:pointer; }
+  .hlas #hlasCislo { width:44px; font-size:26px; text-align:right; font-weight:700; font-variant-numeric:tabular-nums; }
+
+  .hlas input[type=range] { -webkit-appearance:none; appearance:none; background:transparent; }
+  .hlas input[type=range]::-webkit-slider-runnable-track { height:14px; border-radius:7px; background:linear-gradient(90deg, var(--akc) var(--hl,60%), #3a2b33 var(--hl,60%)); }
+  .hlas input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:40px; height:40px; margin-top:-13px; border-radius:50%; background:var(--txt); border:4px solid var(--akc); box-shadow:0 4px 12px rgba(0,0,0,.5); }
+
+  /* ---------- video ---------- */
+  .yt { position:fixed; right:28px; bottom:calc(var(--lista) + 22px); width:clamp(340px, 30vw, 560px); z-index:30; background:#000; border-radius:18px; overflow:hidden; box-shadow:0 20px 50px rgba(0,0,0,.6); border:1px solid rgba(255,255,255,.1); }
+  .yt .ytNazev { display:flex; align-items:center; gap:8px; padding:8px 8px 8px 16px; font-size:17px; background:var(--karta); }
+  .yt .ytNazev span { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .yt .ytNazev button { width:60px; height:52px; font-size:24px; border-radius:10px; border:1px solid var(--linka); background:var(--bg2); }
+  .yt .ytNazev button:hover { border-color:var(--akc); }
+  .yt .ytObal { position:relative; width:100%; aspect-ratio:16/9; }
+  .yt .ytObal iframe, .yt .ytObal > div { position:absolute; inset:0; width:100%; height:100%; border:0; }
+  .yt.cela { inset:0; width:auto; right:0; bottom:0; z-index:40; border-radius:0; border:0; }
+  .yt.cela .ytObal { aspect-ratio:auto; height:100vh; }
+  .yt.cela .ytNazev { display:none; }
+  /* přehrávač zůstane 960×540 a jen se roztáhne (menší zátěž – mikrofon nezamrzá) */
+  .yt.cela .ytObal iframe, .yt.cela .ytObal > div { inset:auto; left:50%; top:50%; width:960px; height:540px; transform:translate(-50%,-50%) scale(var(--ytSk,1)); transform-origin:center; }
+  /* jen hudba – přehrávač běží, ale není vidět */
+  .yt.jenZvuk { width:0; height:0; border:0; box-shadow:none; }
+  .yt.jenZvuk .ytNazev { display:none; }
+  .yt.jenZvuk .ytObal { position:fixed; left:0; bottom:0; width:2px; height:2px; aspect-ratio:auto; opacity:0.01; pointer-events:none; overflow:hidden; }
+  body.video-cela .lista { position:fixed; left:0; right:0; bottom:0; height:var(--lista); opacity:0; transition:opacity .3s; }
+  body.video-cela .lista:hover, body.video-cela .lista.ukaz { opacity:1; }
+  .zmensitTl { position:fixed; top:22px; right:22px; z-index:47; padding:18px 28px; border-radius:18px; border:1px solid rgba(255,255,255,.3); background:rgba(0,0,0,.6); font-size:22px; font-weight:700; opacity:.35; transition:opacity .2s; display:none; }
+  .zmensitTl:hover { opacity:1; }
+  body.video-cela .zmensitTl { display:block; }
+
+  /* ---------- šuplíky (fronta, nastavení) ---------- */
+  .suplik { position:fixed; top:var(--hlava); right:0; bottom:var(--lista); width:min(560px, 92vw); z-index:44; background:rgba(27,16,21,.97); border-left:1px solid var(--linka); box-shadow:-20px 0 40px rgba(0,0,0,.45); display:flex; flex-direction:column; animation:vjed .2s ease; }
+  @keyframes vjed { from { transform:translateX(30px); opacity:0; } to { transform:none; opacity:1; } }
+  .suplik .shlava { display:flex; align-items:center; padding:18px 20px; border-bottom:1px solid var(--linka); }
+  .suplik .shlava h3 { flex:1; margin:0; font-family:var(--serif); font-size:26px; }
+  .suplik .stelo { flex:1; overflow:auto; padding:14px 20px 24px; }
+  .frontaPol { display:flex; gap:12px; align-items:center; width:100%; padding:8px; border:0; border-radius:12px; background:transparent; text-align:left; }
+  .frontaPol:hover { background:rgba(255,255,255,.05); }
+  .frontaPol.hraje { background:rgba(224,177,90,.14); box-shadow:inset 3px 0 0 var(--akc); }
+  .frontaPol img { width:140px; aspect-ratio:16/9; object-fit:cover; border-radius:8px; flex:none; background:#000; }
+  .frontaPol span { font-size:17px; line-height:1.35; }
+  .frontaPol small { display:block; color:var(--sed); margin-top:3px; }
+  .nast label { display:block; color:var(--sed); font-size:13px; text-transform:uppercase; letter-spacing:.08em; margin:18px 0 8px; }
+  .nast select, .nast input { width:100%; padding:12px; border-radius:12px; border:1px solid var(--linka); background:var(--karta); color:var(--txt); font-size:16px; font-family:inherit; }
+  .napoveda { font-size:14px; line-height:1.65; color:var(--sed); }
+  .napoveda b { color:var(--akc); font-weight:600; }
+  .zive { color:var(--sed); font-size:14px; font-style:italic; min-height:20px; margin-top:8px; }
+  .log { color:var(--sed); font-size:12px; max-height:220px; overflow:auto; font-family:ui-monospace, Menlo, monospace; }
+  .log div { padding:2px 0; border-bottom:1px solid rgba(255,255,255,.04); }
+
+  /* ---------- hlasové překrytí (z původní verze) ---------- */
+  .prekryv { position:fixed; inset:0; background:rgba(10,6,8,.84); display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:60; }
   .kruh { width:190px; height:190px; border-radius:50%; background:var(--ok); display:flex; align-items:center; justify-content:center; font-size:84px; box-shadow:0 0 0 0 rgba(62,207,142,.7); animation:vlna 1.1s infinite; }
   .prekryv.hotovo .kruh { background:var(--akc); animation:none; }
   .prekryv.chyba .kruh { background:var(--err); animation:none; }
   .prekryv.pisen .kruh { background:#c86bfa; animation:vlnaP 1.2s infinite; }
-  .pisnicky { background:var(--karta); border-radius:12px; padding:12px 16px; margin-bottom:14px; font-size:15px; line-height:1.7; }
-  .pisnicky[hidden] { display:none; }
-  .pisnicky .nadpis { color:var(--sed); font-size:13px; margin-bottom:4px; }
   .prekryv.pokec .kruh { background:#5b7cfa; animation:vlnaP 1.6s infinite; }
-  @keyframes vlnaP { 0% { box-shadow:0 0 0 0 rgba(91,124,250,.7); } 100% { box-shadow:0 0 0 60px rgba(91,124,250,0); } }
-  .prekryv.pokec .velky { font-size:26px; font-weight:600; max-width:80vw; text-align:center; line-height:1.4; }
-  @keyframes vlna { 0% { box-shadow:0 0 0 0 rgba(62,207,142,.7); } 100% { box-shadow:0 0 0 60px rgba(62,207,142,0); } }
   .prekryv .velky { font-size:34px; font-weight:800; margin-top:34px; }
+  .prekryv.pokec .velky { font-size:26px; font-weight:600; max-width:80vw; text-align:center; line-height:1.4; }
   .prekryv .slysim { font-size:24px; color:var(--sed); margin-top:14px; min-height:32px; max-width:90vw; text-align:center; }
-  .prekryv .odpocet { width:320px; height:6px; background:#333a47; border-radius:3px; margin-top:26px; overflow:hidden; }
+  .prekryv .odpocet { width:320px; height:6px; background:#3a2b33; border-radius:3px; margin-top:26px; overflow:hidden; }
   .prekryv .odpocet div { height:100%; background:var(--ok); width:100%; }
-  .mic { display:flex; align-items:center; gap:12px; margin:-6px 0 18px; color:var(--sed); font-size:14px; }
-  .mic .lista { flex:1; height:10px; background:#2a2f3a; border-radius:5px; overflow:hidden; }
-  .mic .lista div { height:100%; width:0; background:linear-gradient(90deg, var(--ok), var(--akc), var(--err)); transition:width .08s; }
-  .zive { color:var(--sed); font-size:15px; margin:-8px 0 16px; min-height:20px; font-style:italic; }
-  .yt { background:#000; border-radius:14px; overflow:hidden; margin-bottom:18px; }
-  .yt[hidden] { display:none; }
-  .yt .ytObal { position:relative; width:100%; aspect-ratio:16/9; }
-  .yt .ytObal iframe, .yt .ytObal > div { position:absolute; inset:0; width:100%; height:100%; border:0; }
-  .yt .ytNazev { display:flex; align-items:center; gap:10px; padding:10px 14px; font-size:15px; background:var(--karta); }
-  .yt .ytNazev span { flex:1; }
-  .yt .ytNazev button { padding:8px 12px; font-size:14px; border-radius:8px; border:1px solid #333a47; background:#14161c; color:var(--txt); cursor:pointer; }
-  .yt.cela { position:fixed; inset:0; z-index:40; border-radius:0; margin:0; }
-  .yt.cela .ytObal { aspect-ratio:auto; height:100vh; }
-  .yt.cela .ytNazev { display:none; }
-  /* 27. 11. (Pavel): písnička na přání bez videa – přehrávač běží, jen není vidět; zůstane pruh s názvem */
-  .yt.jenZvuk .ytObal { position:fixed; left:0; bottom:0; width:2px; height:2px; aspect-ratio:auto; opacity:0.01; pointer-events:none; overflow:hidden; }
-  /* 27. 11. (Pavel: v celé obrazovce mikrofon zamrzá): přehrávač zůstane malý (960×540 → nižší kvalita, menší zátěž) a jen se roztáhne */
-  .yt.cela .ytObal iframe, .yt.cela .ytObal > div { inset:auto; left:50%; top:50%; width:960px; height:540px; transform:translate(-50%,-50%) scale(var(--ytSk,1)); transform-origin:center; }
-  .log { margin-top:16px; color:var(--sed); font-size:13px; max-height:140px; overflow:auto; }
-  .log div { padding:2px 0; }
+  @keyframes vlna { 0% { box-shadow:0 0 0 0 rgba(62,207,142,.7); } 100% { box-shadow:0 0 0 60px rgba(62,207,142,0); } }
+  @keyframes vlnaP { 0% { box-shadow:0 0 0 0 rgba(91,124,250,.7); } 100% { box-shadow:0 0 0 60px rgba(91,124,250,0); } }
+  @keyframes pulz { from { opacity:.4 } to { opacity:1 } }
+
+  /* ---------- oznámení ---------- */
+  #toasty { position:fixed; left:50%; bottom:calc(var(--lista) + 24px); transform:translateX(-50%); z-index:70; display:flex; flex-direction:column; gap:10px; align-items:center; pointer-events:none; }
+  .toast { background:rgba(36,24,32,.96); border:1px solid var(--linka); border-left:5px solid var(--akc); padding:18px 28px; border-radius:16px; font-size:22px; box-shadow:0 12px 30px rgba(0,0,0,.45); max-width:70vw; animation:objev .2s ease; }
+  .toast.chyba { border-left-color:var(--err); }
+
+  @media (max-width: 1560px) {
+    :root { --menu:132px; --lista:132px; }
+    .znacka { min-width:0; } .znacka .podtitul { display:none; }
+    .ovladani2 .tl2 { width:80px; height:76px; font-size:13px; } .ovladani2 .tl2 i { font-size:26px; } .lista { gap:16px; padding:0 18px; } .coHraje .titul { font-size:22px; } .ovladani button { width:64px; height:64px; } .ovladani button.velke { width:84px; height:84px; } .hlas button { width:60px; height:60px; } .artwork { width:92px; height:92px; }
+    .hlas { min-width:220px; }
+  }
+  @media (max-height: 860px) {
+    :root { --hlava:82px; }
+    .menu { gap:4px; padding:10px; }
+    .menu button { padding:10px 4px; font-size:15px; gap:4px; }
+    .menu button span { font-size:34px; }
+    .sekce { padding:20px 28px 30px; }
+    .nadpisSekce h2 { font-size:40px; }
+    .hlasPopis #stavText { max-width:140px; }
+  }
 </style>
 </head>
 <body>
-<div class="obal">
-  <h1>📻 Hey rádio</h1>
-  <p class="pod">Ovládání hlasem česky. Oslovte <b>„Čůzo“</b> a mluvte normálně – rozumí umělá inteligence. Nebo <b>„Čůzo, pojďme pokecat“</b>.</p>
+<div id="start" hidden></div>
+<span id="hraje" hidden></span>
+<div class="app">
+  <header class="hlava">
+    <div class="znacka"><div class="logo">🍷</div><div><div class="jmeno">Hey rádio</div><div class="podtitul">hudba · filmy · televize</div></div></div>
+    <div class="hodiny"><div id="cas">--:--</div><div id="datum"></div></div>
+    <div class="hlava-prava">
+      <div class="casovace" id="casovace" hidden></div>
+      <button class="hlasTl" id="hlasTl" title="Zapnout / vypnout hlasové ovládání">
+        <span class="tecka" id="tecka"></span>
+        <span class="hlasPopis"><b>Hlasové ovládání</b><span id="stavText">vypnuto – klikněte pro zapnutí</span></span>
+        <span class="miniMic"><i id="micLevel"></i></span>
+      </button>
+      <button class="ikonaTl" id="nastaveniTl" title="Nastavení a nápověda">⚙</button>
+      <button class="ikonaTl" id="celaAppTl" title="Celá obrazovka">⛶</button>
+    </div>
+  </header>
 
-  <button class="start" id="start">▶ Spustit poslouchání</button>
+  <nav class="menu" id="menu">
+    <button data-sekce="radio" class="on"><span>📻</span>Rádio</button>
+    <button data-sekce="interpreti"><span>🎤</span>Interpreti</button>
+    <button data-sekce="nalada"><span>🍷</span>Nálada</button>
+    <button data-sekce="hledat"><span>🔎</span>Hledat</button>
+    <button data-sekce="filmy"><span>🎬</span>Filmy</button>
+    <button data-sekce="tv"><span>📺</span>TV a&nbsp;internet</button>
+  </nav>
 
-  <div class="stav"><div class="tecka" id="tecka"></div><div class="stavText" id="stavText">Klikněte na „Spustit poslouchání“ a povolte mikrofon.</div></div>
+  <main class="obsah">
+    <section class="sekce on" id="s-radio">
+      <div class="nadpisSekce"><h2>Rádio</h2><p>Klikněte na stanici – hraje hned.</p><button class="tl2" id="coHrajeTl">🎵 Co to hraje?</button></div>
+      <div class="mrizka" id="staniceTl"></div>
+      <div class="pisnicky" id="pisnickyBlok" hidden><div class="nadpis">Naposledy poznané písničky</div><div id="pisnickySeznam"></div></div>
+    </section>
 
-  <div class="mic">🎙 Mikrofon <div class="lista"><div id="micLevel"></div></div>
-    <select id="citlivost" style="padding:6px;border-radius:8px;background:#1f232c;color:#eef0f4;border:1px solid #333a47">
-      <option value="normalni">Oslovení: „Čůzo“</option>
-      <option value="vysoka">Oslovení: „Čůzo“ (citlivé)</option>
-    </select></div>
-  <div class="zive" id="zive"></div>
-  <div class="prekryv" id="prekryv" hidden><div class="kruh" id="kruh">🎙</div><div class="velky" id="prekryvText">Poslouchám…</div><div class="slysim" id="prekryvSlysim"></div><div class="odpocet"><div id="odpocet"></div></div></div>
+    <section class="sekce" id="s-interpreti">
+      <div class="nadpisSekce"><h2>Interpreti</h2><p>Klikněte na interpreta – pustí se jeho největší hity jeden za druhým.</p><button class="tl2" id="upravitInterpretyTl">✎ Upravit seznam</button></div>
+      <div class="cipy" id="zanry"></div>
+      <div class="pole" id="pridatForm" hidden><input id="pridatPole" placeholder="Jméno interpreta nebo skupiny…" autocomplete="off"><button class="hlavni" id="pridatTl">Přidat</button></div>
+      <div class="mrizka" id="interpretiGrid"></div>
+      <div class="blok" id="interpretBlok" hidden><h3><span id="interpretNadpis"></span><small>klikněte na jinou písničku, nebo nechte hrát</small></h3><div class="karty" id="interpretVysledky"></div></div>
+    </section>
 
-  <div class="hraje"><div class="nadpis">Hraje</div><div class="stanice" id="hraje">nic</div></div>
-  <div class="yt" id="yt" hidden><div class="ytObal"><div id="ytPlayer"></div></div><div class="ytNazev"><span id="ytNazev"></span><button id="ytCelaTl">⛶ Celá obrazovka</button><button id="ytStopTl">⏹ Zpět na rádio</button></div></div>
+    <section class="sekce" id="s-nalada">
+      <div class="nadpisSekce"><h2>Nálada</h2><p>Dlouhé mixy do vinárny – hudba hraje hodiny bez obsluhy.</p></div>
+      <div class="mrizka" id="naladyGrid"></div>
+      <div class="blok" id="naladaBlok" hidden><h3><span id="naladaNadpis"></span><small>vyberte jiný mix, nebo nechte hrát</small></h3><div class="karty" id="naladaVysledky"></div></div>
+    </section>
 
-  <div class="stanice-tl" id="staniceTl"></div>
+    <section class="sekce" id="s-hledat">
+      <div class="nadpisSekce"><h2>Hledat</h2><p>Písnička, klip, koncert nebo celý film z YouTube.</p></div>
+      <div class="pole"><input id="hledatPole" placeholder="Např. Kabát Pohoda, Queen live, Pelíšky…" autocomplete="off"><button class="hlavni" id="hledatTl">🔎 Hledat</button></div>
+      <div class="cipy"><button class="cip on" id="typKlipy">🎵 Klipy a písničky</button><button class="cip" id="typFilmy">🎬 Jen celé filmy</button></div>
+      <div class="cipy" id="posledniHledani"></div>
+      <div class="karty" id="hledatVysledky"></div>
+    </section>
 
-  <div class="ovl">
-    <button id="tlTiseji">🔉 Zeslabit</button>
-    <button id="tlStop">⏹ Vypnout</button>
-    <button id="tlHlasiteji">🔊 Zesílit</button>
-  </div>
-  <div class="hlas">🔈 <input type="range" id="hlasitost" min="0" max="100" step="10" value="60"> <span id="hlasCislo">hlasitost 6</span></div>
+    <section class="sekce" id="s-filmy">
+      <div class="nadpisSekce"><h2>Filmy</h2><p>Celé filmy, které jsou volně na YouTube. Pustí se rovnou přes celou obrazovku.</p></div>
+      <div class="pole"><input id="filmPole" placeholder="Název filmu…" autocomplete="off"><button class="hlavni" id="filmTl">🔎 Najít film</button></div>
+      <div class="mrizka" id="filmyGrid"></div>
+      <div class="blok" id="filmBlok" hidden><h3><span id="filmNadpis"></span><small>klikněte na film, který chcete pustit</small></h3><div class="karty" id="filmyVysledky"></div></div>
+    </section>
 
-  <div class="casovace" id="casovace" hidden></div>
-  <div class="pisnicky" id="pisnickyBlok" hidden><div class="nadpis">🎵 Naposledy poznané písničky</div><div id="pisnickySeznam"></div></div>
-  <div class="hlas">📍 Město pro počasí: <input type="text" id="mesto" style="flex:1;padding:8px;border-radius:8px;border:1px solid #333a47;background:#1f232c;color:#eef0f4"></div>
-  <div class="napoveda">
-    Začněte <b>„Čůzo“</b> a pak mluvte normálně, jak vás napadne – rozumí tomu umělá inteligence:<br>
-    „Čůzo, <b>pusť něco veselého a dej to hlasitěji</b>“ · „Čůzo, <b>je to moc nahlas</b>“ · „Čůzo, <b>hlasitost 3</b>“ · „Čůzo, <b>vypni to za půl hodiny</b>“<br>
-    „Čůzo, <b>vzbuď mě zítra ve čtvrt na sedm Blaníkem</b>“ · „Čůzo, <b>co to hraje?</b>“ / „<b>kdo to zpívá?</b>“ (poslechne si písničku a řekne interpreta) · „<b>co hrálo předtím?</b>“ · „Čůzo, <b>jaké bude zítra počasí v Brně?</b>“<br>
-    „Čůzo, <b>kolik je 15 % z 2 400?</b>“ · „Čůzo, <b>jak hrála Sparta?</b>“ · „Čůzo, <b>jaký je kurz eura?</b>“ – a hned „<b>a co dolar?</b>“ (3 minuty si pamatuje)<br>
-    💬 <b>„Čůzo, pojďme pokecat“</b> – rádio se zastaví a můžete si povídat bez oslovování. Konec: <b>„konec“</b> nebo <b>„díky, to je vše“</b> (sám skončí po 1,5 min ticha).<br>
-    🎬 <b>„Čůzo, pusť film Pelíšky“</b> – celý film z YouTube (jen když tam celý je), rovnou přes celou obrazovku<br>
-    ▶ <b>„Čůzo, pusť Kabát Pohoda“</b> – najde a pustí klip z YouTube · „<b>celá obrazovka</b>“ / „<b>zmenši</b>“ · „<b>další</b>“ (jiná verze) · „<b>stop</b>“ (zpátky na rádio)<br>
-    ⏯ při videu (vždy s „Čůzo“): „<b>pauza</b>“ / „<b>zastav</b>“, „<b>pokračuj</b>“, „<b>dopředu</b>“ / „<b>dozadu</b>“ (30 s), „<b>dopředu o 5 minut</b>“, „<b>skoč na 40. minutu</b>“, „<b>kolik zbývá</b>“, „<b>stop</b>“<br>
-    Hlas moderátorů a reklam z rádia se ignoruje.
-  </div>
-  <div class="log" id="log"></div>
+    <section class="sekce" id="s-tv">
+      <div class="nadpisSekce"><h2>TV a internet</h2><p>Otevře se v novém okně. Hudba tady se mezitím zastaví.</p></div>
+      <div class="mrizka velka" id="tvGrid"></div>
+      <div class="pozn">Lepší.TV, Oneplay a Prima+ potřebují přihlášení – přihlaste se jednou a prohlížeč si to zapamatuje. Zpět do rádia se vrátíte zavřením okna nebo záložky.</div>
+    </section>
+  </main>
+
+  <footer class="lista" id="lista">
+    <div class="artwork" id="art">🍷</div>
+    <div class="coHraje">
+      <div class="titul" id="titul">Nic nehraje</div>
+      <div class="podtitul2" id="podtitul">Vyberte rádio, interpreta nebo film</div>
+      <div class="prubeh" id="prubeh" hidden><span id="casTed">0:00</span><div class="pruh" id="pruh"><div id="pruhPlny"></div></div><span id="casCelk">0:00</span></div>
+    </div>
+    <div class="ovladani">
+      <button id="tlPred" title="Předchozí">⏮</button>
+      <button id="tlHraj" class="velke" title="Přehrát / pauza">▶</button>
+      <button id="tlDalsi" title="Další">⏭</button>
+      <button id="tlStop" title="Vypnout">⏹</button>
+    </div>
+    <div class="ovladani2">
+      <button class="tl2" id="tlFronta" title="Co bude hrát dál"><i>☰</i>Fronta</button>
+      <button class="tl2" id="tlObraz" title="Video přes celou obrazovku"><i>⛶</i>Obraz</button>
+      <button class="tl2" id="tlJenZvuk" title="Pouštět jen zvuk, bez videa"><i>🎵</i>Jen hudba</button>
+    </div>
+    <div class="hlas"><button id="tlTiseji" title="Zeslabit">🔉</button><input type="range" id="hlasitost" min="0" max="100" step="5" value="60"><button id="tlHlasiteji" title="Zesílit">🔊</button><span id="hlasCislo">6</span></div>
+  </footer>
 </div>
+
+<div class="yt" id="yt" hidden><div class="ytNazev"><span id="ytNazev"></span><button id="ytCelaTl" title="Přes celou obrazovku">⛶</button><button id="ytStopTl" title="Zavřít video">✕</button></div><div class="ytObal"><div id="ytPlayer"></div></div></div>
+<button class="zmensitTl" id="zmensitTl">✕ Zmenšit video</button>
+
+<aside class="suplik" id="frontaSuplik" hidden>
+  <div class="shlava"><h3>Fronta</h3><button class="ikonaTl" data-zavri="frontaSuplik">✕</button></div>
+  <div class="stelo" id="frontaSeznam"></div>
+</aside>
+
+<aside class="suplik" id="nastaveniSuplik" hidden>
+  <div class="shlava"><h3>Nastavení a nápověda</h3><button class="ikonaTl" data-zavri="nastaveniSuplik">✕</button></div>
+  <div class="stelo nast">
+    <label>Oslovení pro hlasové ovládání</label>
+    <select id="citlivost"><option value="normalni">„Čůzo“</option><option value="vysoka">„Čůzo“ (citlivé)</option></select>
+    <label>Město pro počasí</label>
+    <input type="text" id="mesto">
+    <div class="zive" id="zive"></div>
+    <label>Hlasové povely (když je hlas zapnutý)</label>
+    <div class="napoveda">
+      Začněte <b>„Čůzo“</b> a pak mluvte normálně – rozumí umělá inteligence:<br>
+      „Čůzo, <b>pusť Blaník</b>“ · „<b>dej to hlasitěji</b>“ · „<b>hlasitost 3</b>“ · „<b>vypni to za půl hodiny</b>“<br>
+      „Čůzo, <b>co to hraje?</b>“ · „<b>jaké bude zítra počasí?</b>“ · „<b>jaký je kurz eura?</b>“<br>
+      „Čůzo, <b>pusť Kabát Pohoda</b>“ – klip z YouTube · „<b>celá obrazovka</b>“ / „<b>zmenši</b>“ · „<b>další</b>“ · „<b>stop</b>“<br>
+      „Čůzo, <b>pusť film Pelíšky</b>“ · při videu: „<b>pauza</b>“, „<b>pokračuj</b>“, „<b>dopředu o 5 minut</b>“<br>
+      💬 „Čůzo, <b>pojďme pokecat</b>“ – povídání bez oslovování, konec: „<b>konec</b>“.
+    </div>
+    <label>Záznam událostí</label>
+    <div class="log" id="log"></div>
+  </div>
+</aside>
+
+<div class="prekryv" id="prekryv" hidden><div class="kruh" id="kruh">🎙</div><div class="velky" id="prekryvText">Poslouchám…</div><div class="slysim" id="prekryvSlysim"></div><div class="odpocet"><div id="odpocet"></div></div></div>
+<div id="toasty"></div>
 
 <script>
 /* Pavel 25. 11. 2026 – „Hey rádio“: ovládání rádia česky hlasem (Chrome, rozpoznávání řeči cs-CZ). */
@@ -139,7 +385,14 @@ var STANICE = [
   { id: 'frekvence1', nazev: 'Frekvence 1', slova: ['frekvenc', 'frekvenci'],
     url: ['https://ice.actve.net/fm-frekvence1-128'] },
   { id: 'rock', nazev: 'Rock Radio', slova: ['rock', 'rok rádio', 'rok radio', 'rokrádio'],
-    url: ['https://ice.abradio.cz/rockradio128.mp3'] }
+    url: ['https://ice.abradio.cz/rockradio128.mp3'] },
+  /* 2. 12. (vinárna): klidnější stanice */
+  { id: 'jazz', nazev: 'ČRo Jazz', slova: ['jazz', 'džez', 'jez'], cro: 'jazz',
+    url: ['https://rozhlas.stream/jazz_mp3_256.mp3', 'https://rozhlas.stream/jazz_aac_128.aac'] },
+  { id: 'vltava', nazev: 'ČRo Vltava', slova: ['vltav'], cro: 'vltava',
+    url: ['https://rozhlas.stream/vltava_mp3_128.mp3'] },
+  { id: 'classic', nazev: 'Classic Praha', slova: ['classic', 'klasik', 'vážn'],
+    url: ['https://icecast8.play.cz/classic128.mp3'] }
 ];
 /* Pavel 26. 11. 2026: oslovení už není „rádio“ (budila ho znělka „tady Country Rádio“), ale „Čůzo“ – to v rádiu nikdo neřekne. */
 var WAKE_SLOVO = '(?:čůz|čuz|čúz|cůz|cuz|čůs|čus|šůz|šuz|žůz|chůz|tšůz)[oa]';
@@ -279,7 +532,7 @@ function pustYoutube(dotaz, typ) {
     .then(function (r) { return r.json(); })
     .then(function (o) {
       if (!o || !o.ok || !(o.videa || []).length) { tonChyba(); log('YouTube: nic nenalezeno'); rekni(film ? 'Celý film ' + dotaz + ' jsem na YouTube nenašel.' : 'Na YouTube jsem ' + dotaz + ' nenašel.'); return; }
-      yt.videa = o.videa; yt.i = 0; yt.chyb = 0;
+      yt.videa = o.videa; yt.i = 0; yt.chyb = 0; yt.fronta = false; yt.zdroj = '';
       if (!yt.aktivni) yt.stanicePred = aktualni || null;
       if (aktualni) { zastavStream(); posledni = aktualni; aktualni = null; vykresliTl(); }
       yt.aktivni = true;
@@ -307,7 +560,7 @@ function ytPustIndex() {
         onReady: function (e) { ytHlas(); try { e.target.playVideo(); } catch (x) {} },
         onStateChange: function (e) {
           if (e.data === YT.PlayerState.PLAYING) yt.chyb = 0;
-          if (e.data === YT.PlayerState.ENDED && yt.aktivni) { log('YouTube dohrál'); ytZavri(true); }
+          if (e.data === YT.PlayerState.ENDED && yt.aktivni) { if (yt.fronta && yt.i + 1 < yt.videa.length) { yt.i++; ytPustIndex(); } else { log('YouTube dohrál'); ytZavri(true); } }   /* 2. 12.: fronta hraje dál */
         },
         onError: function (e) {
           log('YouTube: tohle video nejde pustit (' + e.data + '), zkouším další');
@@ -368,7 +621,7 @@ function ytPovel(t, bezOsloveni) {
 function ytDalsi() { if (!yt.aktivni) return false; yt.i = (yt.i + 1) % yt.videa.length; ytPustIndex(); return true; }
 function ytZavri(zpetNaRadio) {
   if (!yt.aktivni && el('yt').hidden) return;
-  yt.aktivni = false;
+  yt.aktivni = false; yt.zdroj = '';
   try { if (yt.player && yt.player.stopVideo) yt.player.stopVideo(); } catch (x) {}
   ytCela(false);
   el('yt').hidden = true; document.title = '📻 Hey rádio'; ytJenZvuk(false);
@@ -385,7 +638,7 @@ function ytCela(ano) {
   yt.cela = !!ano && yt.aktivni; el('yt').classList.toggle('cela', yt.cela); ytMeritko();
   try {
     if (yt.cela && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function () {});
-    if (!yt.cela && document.fullscreenElement) document.exitFullscreen().catch(function () {});
+    if (!yt.cela && document.fullscreenElement && !window.appCela) document.exitFullscreen().catch(function () {});
   } catch (x) {}
 }
 /* hlasitost klipu = hlasitost rádia; když rádio poslouchá nebo mluví, klip skoro ztiší */
@@ -1307,6 +1560,473 @@ vykresliTl();
 stavCasovacu();
 vykresliPisnicky();
 if (budik) drzVzhuru(true);
+
+/* ===================== 2. 12. 2026 (Pavel): vinárna – ovládání myší přes celou obrazovku =====================
+   Hlas je jen doplněk (přepínač vpravo nahoře). Velké ovládací prvky, gesta trackpadu na hlasitost. */
+var hlasZapnut = false;
+STROP_HLASITOSTI = 1;                       /* bez hlasu může rádio hrát naplno */
+audio.volume = hlasitost * STROP_HLASITOSTI;
+(function () { var puv = ton; ton = function (seq, hl) { if (!hlasZapnut) return; puv(seq, hl); }; })();
+/* bez hlasového ovládání aplikace nemluví – místo toho ukáže oznámení na obrazovce */
+(function () { var puv = rekni; rekni = function (t, potom, nechMic) { if (!hlasZapnut) { if (t && t !== 'Ano?') oznam(String(t)); if (potom) setTimeout(potom, 0); return; } return puv(t, potom, nechMic); }; })();
+(function () { var puv = zavriNaslouchani; zavriNaslouchani = function (v, t) { if (!hlasZapnut) { clearInterval(odpocetT); if (!posloucha) el('prekryv').hidden = true; return; } return puv(v, t); }; })();
+(function () { var puv = startMeric, bezi_ = false; startMeric = function () { if (bezi_) return; bezi_ = true; puv(); }; })();
+function oznam(t, druh) {
+  var b = el('toasty'), d = document.createElement('div');
+  d.className = 'toast' + (druh ? ' ' + druh : ''); d.textContent = t;
+  b.appendChild(d); while (b.children.length > 3) b.removeChild(b.firstChild);
+  setTimeout(function () { d.style.transition = 'opacity .4s'; d.style.opacity = '0'; setTimeout(function () { d.remove(); }, 450); }, Math.min(9000, 3500 + t.length * 40));
+}
+function prvniKlik() { drzVzhuru(true); }
+document.addEventListener('click', prvniKlik, { once: true });
+
+/* ---------- hodiny ---------- */
+function hodiny() {
+  var d = new Date();
+  el('cas').textContent = d.getHours() + ':' + dvoj(d.getMinutes());
+  el('datum').textContent = DNY[d.getDay()] + ' ' + d.getDate() + '. ' + MESICE[d.getMonth()];
+}
+hodiny(); setInterval(hodiny, 5000);
+
+/* ---------- menu ---------- */
+function ukazSekci(id) {
+  [].forEach.call(document.querySelectorAll('.menu button'), function (b) { b.classList.toggle('on', b.dataset.sekce === id); });
+  [].forEach.call(document.querySelectorAll('.sekce'), function (s) { s.classList.toggle('on', s.id === 's-' + id); });
+  ulozit('sekce', id);
+  if (id === 'hledat') setTimeout(function () { el('hledatPole').focus(); }, 50);
+}
+[].forEach.call(document.querySelectorAll('.menu button'), function (b) { b.onclick = function () { ukazSekci(b.dataset.sekce); }; });
+
+/* ---------- šuplíky ---------- */
+function prepniSuplik(id, ano) {
+  ['frontaSuplik', 'nastaveniSuplik'].forEach(function (x) { if (x !== id) el(x).hidden = true; });
+  el(id).hidden = ano == null ? !el(id).hidden : !ano;
+  if (id === 'frontaSuplik' && !el(id).hidden) vykresliFrontu();
+}
+[].forEach.call(document.querySelectorAll('[data-zavri]'), function (b) { b.onclick = function () { el(b.dataset.zavri).hidden = true; }; });
+el('nastaveniTl').onclick = function () { prepniSuplik('nastaveniSuplik'); };
+el('tlFronta').onclick = function () { prepniSuplik('frontaSuplik'); };
+
+/* ---------- celá obrazovka aplikace ---------- */
+window.appCela = false;
+el('celaAppTl').onclick = function () {
+  if (document.fullscreenElement) { window.appCela = false; document.exitFullscreen().catch(function () {}); }
+  else { window.appCela = true; document.documentElement.requestFullscreen().catch(function () { window.appCela = false; }); }
+};
+document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement) window.appCela = false; });
+
+/* ---------- hlasové ovládání (jen doplněk) ---------- */
+function hlasZapni(tise) {
+  hlasZapnut = true; ulozit('hlas', true);
+  STROP_HLASITOSTI = 0.6; nastavHlasitost(hlasitost);   /* tišší rádio, ať mikrofon slyší „Čůzo“ */
+  el('hlasTl').classList.add('on');
+  startRec();
+  if (!tise) setTimeout(function () { rekni('Hlasové ovládání zapnuto. Oslovte mě Čůzo.'); }, 400);
+}
+function hlasVypni() {
+  if (pokec) skonciPokec(false);
+  hlasZapnut = false; ulozit('hlas', false);
+  bezi = false; cekaNaPrikaz = 0; osloveno = false;
+  try { if (rec) { rec.onend = null; rec.abort(); } } catch (x) {}
+  try { speechSynthesis.cancel(); } catch (x) {}
+  STROP_HLASITOSTI = 1; ztlum(false); nastavHlasitost(hlasitost);
+  el('prekryv').hidden = true; el('hlasTl').classList.remove('on');
+  stav('vypnuto – klikněte pro zapnutí', '');
+}
+el('hlasTl').onclick = function () { if (hlasZapnut) { hlasVypni(); oznam('Hlasové ovládání vypnuto'); } else hlasZapni(); };
+
+/* ---------- rádio ---------- */
+var BARVY_ST = { country: ['#7a4a1f', '#d39a4a'], blanik: ['#173f73', '#4aa3df'], radiozurnal: ['#6e0f1d', '#e0483e'], dvojka: ['#4a2370', '#b06ad9'],
+  evropa2: ['#0d5244', '#2fc49a'], impuls: ['#7a1a1a', '#ff7a59'], kiss: ['#6e0f48', '#ff4fa3'], frekvence1: ['#1a3277', '#5a7dff'], rock: ['#1f1f1f', '#7d7d7d'],
+  jazz: ['#2a1906', '#c98a2b'], vltava: ['#0f3434', '#4fb3a9'], classic: ['#3a2a14', '#bfa071'] };
+var EMO_ST = { country: '🤠', blanik: '⛰️', radiozurnal: '📰', dvojka: '😊', evropa2: '⚡', impuls: '🎶', kiss: '💋', frekvence1: '🎵', rock: '🎸', jazz: '🎷', vltava: '🎻', classic: '🎼' };
+var POPIS_ST = { country: 'country & folk', blanik: 'české hity a oldies', radiozurnal: 'zprávy a publicistika', dvojka: 'pohoda a zábava', evropa2: 'moderní hity', impuls: 'české a slovenské hity',
+  kiss: 'hity 80. a 90. let', frekvence1: 'hity všech dob', rock: 'rock', jazz: 'jazz nonstop', vltava: 'klasika a kultura', classic: 'vážná hudba' };
+vykresliTl = function () {
+  var b = el('staniceTl'); b.innerHTML = '';
+  STANICE.forEach(function (s) {
+    var c = BARVY_ST[s.id] || ['#3a2a30', '#8c1d40'], t = document.createElement('button');
+    t.className = 'dlazdice' + (aktualni === s.id ? ' on' : '');
+    t.style.background = 'linear-gradient(135deg,' + c[0] + ',' + c[1] + ')';
+    t.innerHTML = '<span class="emo"></span><span class="eq"><i></i><i></i><i></i></span><span class="jm"></span><span class="pop"></span>';
+    t.querySelector('.emo').textContent = EMO_ST[s.id] || '📻';
+    t.querySelector('.jm').textContent = s.nazev;
+    t.querySelector('.pop').textContent = POPIS_ST[s.id] || 'živé vysílání';
+    t.onclick = function () { if (aktualni !== s.id) pust(s.id); };
+    b.appendChild(t);
+  });
+  el('hraje').textContent = aktualni ? nazevSt(aktualni) : 'nic';
+};
+el('coHrajeTl').onclick = function () {
+  if (!aktualni && !yt.aktivni) { oznam('Teď nic nehraje.'); return; }
+  if (!yt.aktivni && !(STANICE.filter(function (x) { return x.id === aktualni; })[0] || {}).cro) oznam('Chvilku poslouchám písničku… (mikrofon)');
+  coHraje();
+};
+
+/* ---------- YouTube: hledání a fronta ---------- */
+var jenHudba = nacist('jenHudba', false);
+function ytHledej(dotaz, typ) {
+  ytApi(function () {});
+  return fetch(RADIO_AI_URL, { method: 'POST', body: JSON.stringify({ tajne: RADIO_AI_TAJNE, youtube: dotaz, typ: typ === 'film' ? 'film' : '' }) })
+    .then(function (r) { return r.json(); })
+    .then(function (o) { return (o && o.ok && o.videa) || []; });
+}
+function ytPustSeznam(videa, i, opt) {
+  opt = opt || {};
+  if (!yt.aktivni) yt.stanicePred = aktualni || null;     /* po dohrání fronty se vrátí rádio, které hrálo předtím */
+  yt.videa = videa.slice(); yt.i = i; yt.chyb = 0; yt.fronta = !opt.film; yt.zdroj = opt.zdroj || '';
+  if (aktualni) { zastavStream(); posledni = aktualni; aktualni = null; vykresliTl(); }
+  yt.aktivni = true; yt.pauza = false;
+  ytJenZvuk(opt.film ? false : jenHudba);
+  ytPustIndex();
+  if (opt.film) ytCela(true);
+  vykresliFrontu();
+}
+function vykresliVysledky(kam, videa, opt) {
+  var k = el(kam); k.innerHTML = '';
+  if (!videa.length) { var p = document.createElement('div'); p.className = 'prazdno'; p.textContent = opt.prazdno || 'Nic jsem nenašel.'; k.appendChild(p); return; }
+  videa.forEach(function (v, i) {
+    var c = document.createElement('button'); c.className = 'karta-v'; c.dataset.id = v.id;
+    c.innerHTML = '<span class="nahled"><img loading="lazy" alt=""><span class="hrajIkona">▶</span></span><span class="nazevV"></span>';
+    c.querySelector('img').src = 'https://i.ytimg.com/vi/' + v.id + '/mqdefault.jpg';
+    if (v.delka) { var d = document.createElement('span'); d.className = 'delka'; d.textContent = v.delka; c.querySelector('.nahled').appendChild(d); }
+    c.querySelector('.nazevV').textContent = v.nazev || '';
+    c.onclick = function () { ytPustSeznam(videa, i, opt); };
+    k.appendChild(c);
+  });
+}
+function hledejAUkaz(dotaz, kam, opt) {
+  opt = opt || {};
+  var k = el(kam); k.innerHTML = '';
+  var n = document.createElement('div'); n.className = 'nacitam'; n.innerHTML = '<span class="spinner"></span><span></span>';
+  n.lastChild.textContent = 'Hledám „' + (opt.popis || dotaz) + '“…'; k.appendChild(n);
+  return ytHledej(dotaz, opt.film ? 'film' : '').then(function (v) {
+    vykresliVysledky(kam, v, opt);
+    if (!v.length) oznam(opt.film ? 'Celý film „' + dotaz + '“ jsem na YouTube nenašel.' : 'Na YouTube jsem nic nenašel.', 'chyba');
+    else if (opt.hned) ytPustSeznam(v, 0, opt);
+    return v;
+  }).catch(function (e) { k.innerHTML = ''; oznam('YouTube teď nejde (' + e.message + ').', 'chyba'); return []; });
+}
+function vykresliFrontu() {
+  var f = el('frontaSeznam'); if (!f) return;
+  f.innerHTML = '';
+  if (!yt.aktivni || !yt.videa.length) { var p = document.createElement('div'); p.className = 'prazdno'; p.textContent = aktualni ? 'Hraje rádio – fronta je jen u písniček a klipů.' : 'Fronta je prázdná.'; f.appendChild(p); return; }
+  yt.videa.forEach(function (v, i) {
+    var r = document.createElement('button'); r.className = 'frontaPol' + (i === yt.i ? ' hraje' : '');
+    r.innerHTML = '<img alt=""><span><b></b><small></small></span>';
+    r.querySelector('img').src = 'https://i.ytimg.com/vi/' + v.id + '/mqdefault.jpg';
+    r.querySelector('b').textContent = v.nazev || 'klip';
+    r.querySelector('small').textContent = (i === yt.i ? '▶ hraje' : (i < yt.i ? 'dohráno' : (i - yt.i) + '. na řadě')) + (v.delka ? ' · ' + v.delka : '');
+    r.onclick = function () { yt.i = i; ytPustIndex(); vykresliFrontu(); };
+    f.appendChild(r);
+  });
+}
+
+/* ---------- interpreti ---------- */
+var ZANRY = [['vse', 'Vše'], ['cz-klasika', 'Česká klasika'], ['cz', 'Česká scéna'], ['pohoda', 'Jazz & swing'], ['romantika', 'Itálie & Francie'], ['svet', 'Světové hity'], ['moje', '★ Přidaní']];
+var INTERPRETI = [
+  ['Karel Gott', 'cz-klasika'], ['Helena Vondráčková', 'cz-klasika'], ['Hana Zagorová', 'cz-klasika'], ['Marie Rottrová', 'cz-klasika'], ['Václav Neckář', 'cz-klasika'],
+  ['Waldemar Matuška', 'cz-klasika'], ['Olympic', 'cz-klasika'], ['Michal David', 'cz-klasika'], ['Petra Janů', 'cz-klasika'], ['Jiří Schelinger', 'cz-klasika'],
+  ['Kabát', 'cz'], ['Lucie', 'cz'], ['Chinaski', 'cz'], ['Mirai', 'cz'], ['Jelen', 'cz'], ['Divokej Bill', 'cz'], ['Žlutý pes', 'cz'], ['Kryštof', 'cz'], ['Tomáš Klus', 'cz'], ['Jaromír Nohavica', 'cz'],
+  ['Frank Sinatra', 'pohoda'], ['Michael Bublé', 'pohoda'], ['Norah Jones', 'pohoda'], ['Diana Krall', 'pohoda'], ['Louis Armstrong', 'pohoda'], ['Ella Fitzgerald', 'pohoda'], ['Nat King Cole', 'pohoda'], ['Sade', 'pohoda'],
+  ['Andrea Bocelli', 'romantika'], ['Eros Ramazzotti', 'romantika'], ['Adriano Celentano', 'romantika'], ['Toto Cutugno', 'romantika'], ['Édith Piaf', 'romantika'], ['Charles Aznavour', 'romantika'], ['Joe Dassin', 'romantika'], ['Zaz', 'romantika'],
+  ['ABBA', 'svet'], ['Queen', 'svet'], ['Elton John', 'svet'], ['Dire Straits', 'svet'], ['Eagles', 'svet'], ['Fleetwood Mac', 'svet'], ['Bee Gees', 'svet'], ['Phil Collins', 'svet'], ['Adele', 'svet'], ['Ed Sheeran', 'svet']
+];
+var mojiInterpreti = nacist('mojiInterpreti', []), skrytiInterpreti = nacist('skrytiInterpreti', []);
+var zanr = nacist('zanr', 'vse'), upravyInterpretu = false;
+function barvaZJmena(t) { var h = 0; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 360; return ['hsl(' + h + ',45%,20%)', 'hsl(' + ((h + 35) % 360) + ',55%,40%)']; }
+function inicialy(t) { return t.split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase(); }
+function seznamInterpretu() {
+  return INTERPRETI.filter(function (x) { return skrytiInterpreti.indexOf(x[0]) < 0; }).concat(mojiInterpreti.map(function (n) { return [n, 'moje']; }));
+}
+function vykresliZanry() {
+  var z = el('zanry'); z.innerHTML = '';
+  ZANRY.forEach(function (x) {
+    var b = document.createElement('button'); b.className = 'cip' + (zanr === x[0] ? ' on' : ''); b.textContent = x[1];
+    b.onclick = function () { zanr = x[0]; ulozit('zanr', zanr); vykresliZanry(); vykresliInterprety(); };
+    z.appendChild(b);
+  });
+}
+function vykresliInterprety() {
+  var g = el('interpretiGrid'); g.innerHTML = ''; g.classList.toggle('upravy', upravyInterpretu);
+  seznamInterpretu().filter(function (x) { return zanr === 'vse' || x[1] === zanr; }).forEach(function (x) {
+    var c = barvaZJmena(x[0]), t = document.createElement('button');
+    t.className = 'dlazdice' + (yt.aktivni && yt.zdroj === 'i:' + x[0] ? ' on' : '');
+    t.style.background = 'linear-gradient(135deg,' + c[0] + ',' + c[1] + ')';
+    t.innerHTML = '<span class="mono"></span><span class="eq"><i></i><i></i><i></i></span><span class="jm"></span><span class="pop"></span><span class="smaz" title="Odebrat">✕</span>';
+    t.querySelector('.mono').textContent = inicialy(x[0]);
+    t.querySelector('.jm').textContent = x[0];
+    t.querySelector('.pop').textContent = (ZANRY.filter(function (z) { return z[0] === x[1]; })[0] || ['', ''])[1];
+    t.onclick = function (e) {
+      if (upravyInterpretu) {
+        if (x[1] === 'moje') mojiInterpreti = mojiInterpreti.filter(function (n) { return n !== x[0]; });
+        else skrytiInterpreti.push(x[0]);
+        ulozit('mojiInterpreti', mojiInterpreti); ulozit('skrytiInterpreti', skrytiInterpreti); vykresliInterprety(); return;
+      }
+      pustInterpreta(x[0], x[1]);
+    };
+    g.appendChild(t);
+  });
+  var p = document.createElement('button'); p.className = 'dlazdice pridat'; p.textContent = '＋ Přidat interpreta';
+  p.onclick = function () { el('pridatForm').hidden = false; el('pridatPole').focus(); };
+  g.appendChild(p);
+}
+function pustInterpreta(jmeno, z) {
+  var cz = /^(cz|moje)/.test(z) || /[ěščřžýáíéůú]/i.test(jmeno);
+  el('interpretBlok').hidden = false; el('interpretNadpis').textContent = jmeno;
+  hledejAUkaz(jmeno + (cz ? ' největší hity' : ' greatest hits'), 'interpretVysledky', { hned: true, zdroj: 'i:' + jmeno, popis: jmeno })
+    .then(function () { vykresliInterprety(); });
+  setTimeout(function () { el('interpretBlok').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
+}
+function pridejInterpreta() {
+  var n = el('pridatPole').value.trim(); if (!n) return;
+  if (mojiInterpreti.indexOf(n) < 0) mojiInterpreti.push(n);
+  skrytiInterpreti = skrytiInterpreti.filter(function (x) { return x !== n; });
+  ulozit('mojiInterpreti', mojiInterpreti); ulozit('skrytiInterpreti', skrytiInterpreti);
+  el('pridatPole').value = ''; el('pridatForm').hidden = true;
+  zanr = 'moje'; ulozit('zanr', zanr); vykresliZanry(); vykresliInterprety(); oznam('Přidáno: ' + n);
+}
+el('pridatTl').onclick = pridejInterpreta;
+el('pridatPole').onkeydown = function (e) { if (e.key === 'Enter') pridejInterpreta(); if (e.key === 'Escape') el('pridatForm').hidden = true; };
+el('upravitInterpretyTl').onclick = function () {
+  upravyInterpretu = !upravyInterpretu;
+  this.classList.toggle('on', upravyInterpretu); this.textContent = upravyInterpretu ? '✓ Hotovo' : '✎ Upravit seznam';
+  if (upravyInterpretu) oznam('Klikněte na interpreta, kterého chcete odebrat.');
+  vykresliInterprety();
+};
+
+/* ---------- nálada (dlouhé mixy) ---------- */
+var NALADY = [
+  ['🎷', 'Jazz do vinárny', 'smooth jazz restaurant background music', ['#2a1906', '#c98a2b']],
+  ['🔥', 'Krb a jazz', 'cozy fireplace jazz ambience', ['#3a0d0d', '#d0632f']],
+  ['🎸', 'Bossa nova', 'bossa nova cafe music', ['#0d3a2a', '#47b37a']],
+  ['🎹', 'Klavír na pozadí', 'relaxing piano bar music', ['#1a1a2e', '#6b6bb3']],
+  ['🇮🇹', 'Italské písně', 'italian classic songs best of', ['#0d3a1a', '#c0392b']],
+  ['🇫🇷', 'Francouzský šanson', 'french chanson classics', ['#14234d', '#b8324a']],
+  ['🪕', 'Akustické covery', 'acoustic covers popular songs', ['#3b2a14', '#a67c45']],
+  ['🎻', 'Vážná k večeři', 'classical music for dinner', ['#2b1f10', '#bfa071']],
+  ['🕺', 'Oldies 60. a 70. léta', 'oldies 60s 70s greatest hits', ['#4a1a40', '#e08ad0']],
+  ['🪩', 'Disko 80. let', '80s disco hits', ['#2a0f4a', '#a24bff']],
+  ['🇨🇿', 'České hity 80. let', 'české hity 80. let', ['#13245a', '#d03b3b']],
+  ['🎺', 'Dechovka', 'dechovka to nejlepší', ['#4a3a0d', '#e0b15a']],
+  ['🍇', 'Moravské lidovky', 'moravské lidové písně cimbálovka', ['#3d0f2a', '#8c1d40']],
+  ['🎄', 'Vánoční písně', 'vánoční písně a koledy', ['#0f3a1f', '#c0392b']]
+];
+function vykresliNalady() {
+  var g = el('naladyGrid'); g.innerHTML = '';
+  NALADY.forEach(function (x) {
+    var t = document.createElement('button'); t.className = 'dlazdice' + (yt.aktivni && yt.zdroj === 'n:' + x[1] ? ' on' : '');
+    t.style.background = 'linear-gradient(135deg,' + x[3][0] + ',' + x[3][1] + ')';
+    t.innerHTML = '<span class="emo"></span><span class="eq"><i></i><i></i><i></i></span><span class="jm"></span>';
+    t.querySelector('.emo').textContent = x[0]; t.querySelector('.jm').textContent = x[1];
+    t.onclick = function () {
+      el('naladaBlok').hidden = false; el('naladaNadpis').textContent = x[0] + ' ' + x[1];
+      hledejAUkaz(x[2], 'naladaVysledky', { hned: true, zdroj: 'n:' + x[1], popis: x[1] }).then(vykresliNalady);
+      setTimeout(function () { el('naladaBlok').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
+    };
+    g.appendChild(t);
+  });
+}
+
+/* ---------- hledat ---------- */
+var hledatFilm = false, posledniHledani = nacist('posledniHledani', []);
+function nastavTyp(film) { hledatFilm = film; el('typKlipy').classList.toggle('on', !film); el('typFilmy').classList.toggle('on', film); }
+el('typKlipy').onclick = function () { nastavTyp(false); };
+el('typFilmy').onclick = function () { nastavTyp(true); };
+function hledej(dotaz) {
+  dotaz = String(dotaz || el('hledatPole').value).trim(); if (!dotaz) { el('hledatPole').focus(); return; }
+  el('hledatPole').value = dotaz;
+  posledniHledani = [dotaz].concat(posledniHledani.filter(function (x) { return x !== dotaz; })).slice(0, 8);
+  ulozit('posledniHledani', posledniHledani); vykresliPosledni();
+  hledejAUkaz(dotaz, 'hledatVysledky', { film: hledatFilm, zdroj: 'h:' + dotaz });
+}
+function vykresliPosledni() {
+  var p = el('posledniHledani'); p.innerHTML = '';
+  posledniHledani.forEach(function (x) { var b = document.createElement('button'); b.className = 'cip'; b.textContent = '↺ ' + x; b.onclick = function () { hledej(x); }; p.appendChild(b); });
+}
+el('hledatTl').onclick = function () { hledej(); };
+el('hledatPole').onkeydown = function (e) { if (e.key === 'Enter') hledej(); };
+
+/* ---------- filmy ---------- */
+var FILMY = ['Pelíšky', 'Vesničko má středisková', 'S tebou mě baví svět', 'Slavnosti sněženek', 'Marečku, podejte mi pero!', 'Jáchyme, hoď ho do stroje!',
+  'Kulový blesk', 'Obecná škola', 'Tři oříšky pro Popelku', 'Pyšná princezna', 'Limonádový Joe', 'Ať žijí duchové!', 'Vrchní, prchni!', 'Postřižiny', 'Jak vytrhnout velrybě stoličku', 'Kristián'];
+function najdiFilm(nazev) {
+  nazev = String(nazev || el('filmPole').value).trim(); if (!nazev) { el('filmPole').focus(); return; }
+  el('filmBlok').hidden = false; el('filmNadpis').textContent = '🎬 ' + nazev;
+  hledejAUkaz(nazev, 'filmyVysledky', { film: true, zdroj: 'f:' + nazev, prazdno: 'Celý film „' + nazev + '“ na YouTube volně není.' });
+  setTimeout(function () { el('filmBlok').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
+}
+function vykresliFilmy() {
+  var g = el('filmyGrid'); g.innerHTML = '';
+  FILMY.forEach(function (n) {
+    var c = barvaZJmena(n + 'film'), t = document.createElement('button'); t.className = 'dlazdice';
+    t.style.background = 'linear-gradient(135deg,' + c[0] + ',' + c[1] + ')';
+    t.innerHTML = '<span class="emo">🎬</span><span class="jm"></span><span class="pop">česká klasika</span>';
+    t.querySelector('.jm').textContent = n;
+    t.onclick = function () { najdiFilm(n); };
+    g.appendChild(t);
+  });
+}
+el('filmTl').onclick = function () { najdiFilm(); };
+el('filmPole').onkeydown = function (e) { if (e.key === 'Enter') najdiFilm(); };
+
+/* ---------- TV a internetové portály (otevřou se v novém okně) ---------- */
+var PORTALY = [
+  ['📺', 'Lepší.TV', 'Internetová televize – živé programy, archiv, filmy (po přihlášení)', 'https://www.lepší.tv/', ['#0d2a4a', '#2f8fd8']],
+  ['🇨🇿', 'ČT iVysílání', 'Česká televize – živě i archiv pořadů, zdarma', 'https://www.ceskatelevize.cz/ivysilani/', ['#0d1f3a', '#3b6fd8']],
+  ['▶', 'YouTube', 'Klipy, koncerty, celé pořady', 'https://www.youtube.com/', ['#3a0d0d', '#e02f2f']],
+  ['🎤', 'ARTE Concert', 'Záznamy koncertů – jazz, pop, klasika, opera, zdarma', 'https://www.arte.tv/en/arte-concert/', ['#2a1a0d', '#e07a2f']],
+  ['🎞', 'Vimeo', 'Hudební klipy a krátké filmy v kvalitním obraze', 'https://vimeo.com/', ['#0d2f3a', '#1ab7ea']],
+  ['📹', 'Dailymotion', 'Klipy a videa – alternativa k YouTube', 'https://www.dailymotion.com/', ['#0d0d2a', '#4a5bff']],
+  ['🎧', 'Mixcloud', 'Dlouhé DJ mixy a rádiové pořady', 'https://www.mixcloud.com/', ['#1a1a3a', '#5000ff']],
+  ['🎬', 'Oneplay', 'Filmy, seriály a TV (předplatné)', 'https://www.oneplay.cz/', ['#2a0d3a', '#a14be0']],
+  ['📡', 'Prima+', 'Programy Primy živě a archiv', 'https://www.iprima.cz/', ['#3a2a0d', '#e0a02f']]
+];
+function vykresliPortaly() {
+  var g = el('tvGrid'); g.innerHTML = '';
+  PORTALY.forEach(function (x) {
+    var t = document.createElement('button'); t.className = 'dlazdice';
+    t.style.background = 'linear-gradient(135deg,' + x[4][0] + ',' + x[4][1] + ')';
+    t.innerHTML = '<span class="emo"></span><span class="jm"></span><span class="pop"></span>';
+    t.querySelector('.emo').textContent = x[0]; t.querySelector('.jm').textContent = x[1]; t.querySelector('.pop').textContent = x[2];
+    t.onclick = function () {
+      if (yt.aktivni) { try { yt.player.pauseVideo(); } catch (e) {} yt.pauza = true; }
+      if (aktualni) vypni(true);
+      window.open(x[3], '_blank');
+      oznam('Otevírám ' + x[1] + ' v novém okně');
+    };
+    g.appendChild(t);
+  });
+}
+
+/* ---------- spodní přehrávač ---------- */
+function ytHrajeTed() { try { return yt.player && yt.player.getPlayerState && yt.player.getPlayerState() === 1; } catch (e) { return false; } }
+function hrajPauza() {
+  if (yt.aktivni) { if (ytHrajeTed()) ytPauza(); else ytPokracuj(); return; }
+  if (aktualni) { vypni(true); return; }
+  pust(posledni || STANICE[0].id);
+}
+function posunStanici(o) {
+  var i = STANICE.map(function (s) { return s.id; }).indexOf(aktualni || posledni);
+  pust(STANICE[(i + o + STANICE.length) % STANICE.length].id);
+}
+el('tlHraj').onclick = hrajPauza;
+el('tlDalsi').onclick = function () {
+  if (yt.aktivni) { if (yt.i + 1 < yt.videa.length) { yt.i++; ytPustIndex(); vykresliFrontu(); } else oznam('Tohle byla poslední písnička ve frontě.'); return; }
+  posunStanici(1);
+};
+el('tlPred').onclick = function () {
+  if (yt.aktivni) {
+    var t = 0; try { t = yt.player.getCurrentTime(); } catch (e) {}
+    if (t > 8 || yt.i === 0) ytSkok(0); else { yt.i--; ytPustIndex(); vykresliFrontu(); }
+    return;
+  }
+  posunStanici(-1);
+};
+el('tlObraz').onclick = function () {
+  if (!yt.aktivni) { oznam('Obraz je jen u videa – rádio ho nemá.'); return; }
+  if (yt.jenZvuk) { ytJenZvuk(false); ytCela(true); return; }
+  ytCela(!yt.cela);
+};
+el('tlJenZvuk').onclick = function () {
+  jenHudba = !jenHudba; ulozit('jenHudba', jenHudba);
+  if (yt.aktivni && !(yt.cela && !jenHudba)) ytJenZvuk(jenHudba);
+  oznam(jenHudba ? 'Písničky se budou pouštět jen jako hudba, bez videa' : 'Písničky se budou pouštět s videem');
+};
+el('zmensitTl').onclick = function () { ytCela(false); };
+el('pruh').onclick = function (e) {
+  if (!yt.aktivni || !yt.player || !yt.player.getDuration) return;
+  var r = this.getBoundingClientRect(); ytSkok(yt.player.getDuration() * Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)));
+};
+function mmss(s) { s = Math.max(0, Math.floor(s || 0)); var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + ':' + dvoj(m) : m) + ':' + dvoj(s % 60); }
+var minuleId = '';
+function obnovPanel() {
+  document.body.classList.toggle('video-cela', !!(yt.aktivni && yt.cela));
+  var art = el('art'), titul, pod, idTed = '';
+  if (yt.aktivni) {
+    var v = yt.videa[yt.i] || {}; idTed = v.id || '';
+    titul = yt.nazev || v.nazev || 'YouTube';
+    pod = (ytHrajeTed() ? '▶ ' : '⏸ ') + (yt.fronta && yt.videa.length > 1 ? 'YouTube · ' + (yt.i + 1) + '. z ' + yt.videa.length : 'YouTube') + (yt.jenZvuk ? ' · jen hudba' : '');
+    art.style.backgroundImage = idTed ? 'url(https://i.ytimg.com/vi/' + idTed + '/mqdefault.jpg)' : ''; art.textContent = ''; art.style.backgroundColor = '#000';
+    el('tlHraj').textContent = ytHrajeTed() ? '⏸' : '▶';
+    var d = 0, t = 0; try { d = yt.player.getDuration(); t = yt.player.getCurrentTime(); } catch (e) {}
+    el('prubeh').hidden = !d;
+    if (d) { el('casTed').textContent = mmss(t); el('casCelk').textContent = mmss(d); el('pruhPlny').style.width = (t / d * 100) + '%'; }
+  } else if (aktualni) {
+    var c = BARVY_ST[aktualni] || ['#3a2a30', '#8c1d40'];
+    titul = nazevSt(aktualni); pod = '📻 Živé vysílání · ' + (POPIS_ST[aktualni] || '');
+    art.style.backgroundImage = 'linear-gradient(135deg,' + c[0] + ',' + c[1] + ')'; art.textContent = EMO_ST[aktualni] || '📻';
+    el('tlHraj').textContent = '⏸'; el('prubeh').hidden = true;
+  } else {
+    titul = 'Nic nehraje'; pod = posledni ? 'Stiskněte ▶ pro ' + nazevSt(posledni) : 'Vyberte rádio, interpreta nebo film';
+    art.style.backgroundImage = ''; art.style.backgroundColor = ''; art.textContent = '🍷';
+    el('tlHraj').textContent = '▶'; el('prubeh').hidden = true;
+  }
+  if (el('titul').textContent !== titul) el('titul').textContent = titul;
+  if (el('podtitul').textContent !== pod) el('podtitul').textContent = pod;
+  el('tlObraz').classList.toggle('on', !!(yt.aktivni && yt.cela));
+  el('tlJenZvuk').classList.toggle('on', jenHudba);
+  if (idTed !== minuleId) {
+    minuleId = idTed;
+    [].forEach.call(document.querySelectorAll('.karta-v'), function (k) { k.classList.toggle('hraje', !!idTed && k.dataset.id === idTed); });
+    if (!el('frontaSuplik').hidden) vykresliFrontu();
+    vykresliInterprety(); vykresliNalady();
+  }
+  el('hlasitost').style.setProperty('--hl', Math.round(hlasitost * 100) + '%');
+}
+setInterval(obnovPanel, 400);
+/* hlasitost jako číslo 0–10 */
+(function () { var puv = nastavHlasitost; nastavHlasitost = function (v) { puv(v); el('hlasCislo').textContent = Math.round(hlasitost * 10); el('hlasitost').style.setProperty('--hl', Math.round(hlasitost * 100) + '%'); }; })();
+
+/* ---------- gesta trackpadu: hlasitost ----------
+   • roztažení / stažení dvěma prsty kdekoli = hlasitěji / tišeji
+   • posun dvěma prsty nahoru / dolů nad spodní lištou = hlasitěji / tišeji */
+var gestoSuma = 0, osdT = null;
+function ukazOSD() {
+  var o = el('osdHlas');
+  if (!o) { o = document.createElement('div'); o.id = 'osdHlas'; document.body.appendChild(o);
+    o.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:80;background:rgba(14,8,11,.9);border:1px solid rgba(224,177,90,.5);border-radius:32px;padding:34px 54px;text-align:center;pointer-events:none;box-shadow:0 30px 60px rgba(0,0,0,.6);transition:opacity .3s'; }
+  var n = Math.round(hlasitost * 10);
+  o.innerHTML = '<div style="font-size:64px">' + (n === 0 ? '🔇' : n < 4 ? '🔈' : n < 8 ? '🔉' : '🔊') + '</div><div style="font-family:var(--serif);font-size:110px;font-weight:700;line-height:1">' + n + '</div>' +
+    '<div style="width:360px;height:16px;background:#3a2b33;border-radius:8px;margin-top:22px;overflow:hidden"><div style="height:100%;width:' + (hlasitost * 100) + '%;background:var(--akc)"></div></div>';
+  o.style.opacity = '1';
+  clearTimeout(osdT); osdT = setTimeout(function () { o.style.opacity = '0'; }, 1200);
+}
+function zmenHlasitostGestem(o) { nastavHlasitost(hlasitost + o); ukazOSD(); }
+window.addEventListener('wheel', function (e) {
+  var pinch = e.ctrlKey;                                    /* Mac: roztažení prsty přichází jako kolečko s Ctrl */
+  var nadListou = e.target.closest && e.target.closest('#lista, #osdHlas');
+  if (!pinch && !nadListou) return;
+  e.preventDefault();
+  gestoSuma += pinch ? -e.deltaY * 4 : -e.deltaY;
+  var krok = 60;
+  while (gestoSuma >= krok) { gestoSuma -= krok; zmenHlasitostGestem(0.05); }
+  while (gestoSuma <= -krok) { gestoSuma += krok; zmenHlasitostGestem(-0.05); }
+}, { passive: false });
+/* Safari gesta (gesturechange) – pro jistotu */
+document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+document.addEventListener('gesturechange', function (e) { e.preventDefault(); });
+/* klávesy: šipky nahoru/dolů = hlasitost, mezerník = pauza (když se nepíše) */
+document.addEventListener('keydown', function (e) {
+  if (/INPUT|TEXTAREA|SELECT/.test((e.target.tagName || ''))) return;
+  if (e.key === 'ArrowUp') { e.preventDefault(); zmenHlasitostGestem(0.05); }
+  else if (e.key === 'ArrowDown') { e.preventDefault(); zmenHlasitostGestem(-0.05); }
+  else if (e.key === ' ') { e.preventDefault(); hrajPauza(); }
+});
+/* při videu přes celou obrazovku: pohyb myši ukáže ovládání */
+var ukazT = null;
+document.addEventListener('mousemove', function () {
+  if (!document.body.classList.contains('video-cela')) return;
+  el('lista').classList.add('ukaz'); clearTimeout(ukazT); ukazT = setTimeout(function () { el('lista').classList.remove('ukaz'); }, 3000);
+});
+
+/* ---------- start ---------- */
+stav('vypnuto – klikněte pro zapnutí', '');
+nastavHlasitost(nacist('hlasitost', 0.6));
+(function () { var puv = nastavHlasitost; nastavHlasitost = function (v) { puv(v); ulozit('hlasitost', hlasitost); }; })();
+vykresliTl(); vykresliZanry(); vykresliInterprety(); vykresliNalady(); vykresliFilmy(); vykresliPortaly(); vykresliPosledni();
+ukazSekci(nacist('sekce', 'radio'));
+if (nacist('hlas', false)) { try { hlasZapni(true); } catch (e) {} }
 </script>
 </body>
 </html>
