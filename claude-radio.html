@@ -1577,8 +1577,9 @@ function oznam(t, druh) {
   b.appendChild(d); while (b.children.length > 3) b.removeChild(b.firstChild);
   setTimeout(function () { d.style.transition = 'opacity .4s'; d.style.opacity = '0'; setTimeout(function () { d.remove(); }, 450); }, Math.min(9000, 3500 + t.length * 40));
 }
-function prvniKlik() { drzVzhuru(true); }
-document.addEventListener('click', prvniKlik, { once: true });
+/* 2. 12. (Pavel): obrazovku (a tím i Mac) drží vzhůru jen když něco hraje nebo je nastavený budík – v tichu Mac po 10 min usne */
+function necoHraje() { try { return !!(aktualni && !audio.paused) || !!(yt.aktivni && yt.player && yt.player.getPlayerState && yt.player.getPlayerState() === 1); } catch (e) { return false; } }
+setInterval(function () { var drz = necoHraje() || !!budik; if (drz && !wakeLock) drzVzhuru(true); else if (!drz && wakeLock) drzVzhuru(false); }, 5000);
 
 /* ---------- hodiny ---------- */
 function hodiny() {
