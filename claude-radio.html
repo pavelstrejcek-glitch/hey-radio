@@ -1665,6 +1665,9 @@ el('coHrajeTl').onclick = function () {
 };
 
 /* ---------- YouTube: hledání a fronta ---------- */
+/* 2. 12. (Pavel): náhodný výběr – ať to nezačíná pokaždé stejně */
+function zamichej(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+function nahodny(a) { return a[Math.floor(Math.random() * a.length)]; }
 var jenHudba = nacist('jenHudba', false);
 function ytHledej(dotaz, typ) {
   ytApi(function () {});
@@ -1702,6 +1705,7 @@ function hledejAUkaz(dotaz, kam, opt) {
   var n = document.createElement('div'); n.className = 'nacitam'; n.innerHTML = '<span class="spinner"></span><span></span>';
   n.lastChild.textContent = 'Hledám „' + (opt.popis || dotaz) + '“…'; k.appendChild(n);
   return ytHledej(dotaz, opt.film ? 'film' : '').then(function (v) {
+    if (opt.nahodne) v = zamichej(v);
     vykresliVysledky(kam, v, opt);
     if (!v.length) oznam(opt.film ? 'Celý film „' + dotaz + '“ jsem na YouTube nenašel.' : 'Na YouTube jsem nic nenašel.', 'chyba');
     else if (opt.hned) ytPustSeznam(v, 0, opt);
@@ -1780,7 +1784,7 @@ function vykresliInterprety() {
 function pustInterpreta(jmeno, z) {
   var cz = /^(cz|moje)/.test(z) || /[ěščřžýáíéůú]/i.test(jmeno);
   el('interpretBlok').hidden = false; el('interpretNadpis').textContent = jmeno;
-  hledejAUkaz(jmeno + (cz ? ' největší hity' : ' greatest hits'), 'interpretVysledky', { hned: true, zdroj: 'i:' + jmeno, popis: jmeno })
+  hledejAUkaz(jmeno + nahodny(cz ? [' největší hity', ' nejlepší písně', ' hity', ' písničky'] : [' greatest hits', ' best songs', ' top songs', ' hits']), 'interpretVysledky', { hned: true, nahodne: true, zdroj: 'i:' + jmeno, popis: jmeno })
     .then(function () { vykresliInterprety(); });
   setTimeout(function () { el('interpretBlok').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
 }
@@ -1831,7 +1835,7 @@ function vykresliNalady() {
     t.querySelector('.emo').textContent = x[0]; t.querySelector('.jm').textContent = x[1];
     t.onclick = function () {
       el('naladaBlok').hidden = false; el('naladaNadpis').textContent = x[0] + ' ' + x[1];
-      hledejAUkaz(x[2], 'naladaVysledky', { hned: true, zdroj: 'n:' + x[1], popis: x[1] }).then(vykresliNalady);
+      hledejAUkaz(x[2] + nahodny(['', ' mix', ' playlist', ' long mix']), 'naladaVysledky', { hned: true, nahodne: true, zdroj: 'n:' + x[1], popis: x[1] }).then(vykresliNalady);
       setTimeout(function () { el('naladaBlok').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300);
     };
     g.appendChild(t);
