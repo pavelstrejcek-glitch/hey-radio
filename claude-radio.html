@@ -1580,8 +1580,9 @@ el('citlivost').value = citlivost;
 el('citlivost').onchange = function () { citlivost = this.value; ulozit('citlivost', citlivost); };
 el('start').onclick = function () { pipni(true); startRec(); setTimeout(function () { rekni('Čůza poslouchá. Oslovte mě Čůzo.'); }, 400); };
 el('tlStop').onclick = function () { vypni(); };
-el('tlHlasiteji').onclick = function () { nastavHlasitost(hlasitost + 0.1); };
-el('tlTiseji').onclick = function () { nastavHlasitost(hlasitost - 0.1); };
+/* 3. 12. (Pavel): hlasitost má 20 stupňů – tlačítka po jednom stupni (5 %) a ukážou velké číslo */
+el('tlHlasiteji').onclick = function () { zmenHlasitostGestem(0.05); };
+el('tlTiseji').onclick = function () { zmenHlasitostGestem(-0.05); };
 el('hlasitost').oninput = function () { nastavHlasitost(this.value / 100); };
 if (window.speechSynthesis) speechSynthesis.onvoiceschanged = function () {};
 el('mesto').value = mesto;
@@ -2023,7 +2024,7 @@ function obnovPanel() {
 }
 setInterval(obnovPanel, 400);
 /* hlasitost jako číslo 0–10 */
-(function () { var puv = nastavHlasitost; nastavHlasitost = function (v) { puv(v); el('hlasCislo').textContent = Math.round(hlasitost * 10); el('hlasitost').style.setProperty('--hl', Math.round(hlasitost * 100) + '%'); }; })();
+(function () { var puv = nastavHlasitost; nastavHlasitost = function (v) { puv(v); el('hlasCislo').textContent = Math.round(hlasitost * 20); el('hlasitost').style.setProperty('--hl', Math.round(hlasitost * 100) + '%'); }; })();
 
 /* ---------- gesta trackpadu: hlasitost ----------
    • roztažení / stažení dvěma prsty kdekoli = hlasitěji / tišeji
@@ -2033,8 +2034,8 @@ function ukazOSD() {
   var o = el('osdHlas');
   if (!o) { o = document.createElement('div'); o.id = 'osdHlas'; document.body.appendChild(o);
     o.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:80;background:rgba(14,8,11,.9);border:1px solid rgba(224,177,90,.5);border-radius:32px;padding:34px 54px;text-align:center;pointer-events:none;box-shadow:0 30px 60px rgba(0,0,0,.6);transition:opacity .3s'; }
-  var n = Math.round(hlasitost * 10);
-  o.innerHTML = '<div style="font-size:64px">' + (n === 0 ? '🔇' : n < 4 ? '🔈' : n < 8 ? '🔉' : '🔊') + '</div><div style="font-family:var(--serif);font-size:110px;font-weight:700;line-height:1">' + n + '</div>' +
+  var n = Math.round(hlasitost * 20);   /* 20 stupňů */
+  o.innerHTML = '<div style="font-size:64px">' + (n === 0 ? '🔇' : n < 7 ? '🔈' : n < 14 ? '🔉' : '🔊') + '</div><div style="font-family:var(--serif);font-size:110px;font-weight:700;line-height:1">' + n + '</div>' +
     '<div style="width:360px;height:16px;background:#3a2b33;border-radius:8px;margin-top:22px;overflow:hidden"><div style="height:100%;width:' + (hlasitost * 100) + '%;background:var(--akc)"></div></div>';
   o.style.opacity = '1';
   clearTimeout(osdT); osdT = setTimeout(function () { o.style.opacity = '0'; }, 1200);
