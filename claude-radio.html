@@ -237,6 +237,29 @@
     .nadpisSekce h2 { font-size:40px; }
     .hlasPopis #stavText { max-width:140px; }
   }
+
+  /* ---------- 3. 12.: velký displej „Teď hraje“ (čitelný z dálky) ---------- */
+  #velky { position:fixed; inset:0; z-index:55; display:flex; align-items:center; gap:5vw; padding:8vh 6vw; background:var(--bg); cursor:none; overflow:hidden; animation:objev .6s ease; isolation:isolate; }
+  #velky .pozadi { position:absolute; inset:-60px; background:var(--bg) center/cover no-repeat; filter:blur(50px) brightness(.35) saturate(1.3); z-index:-1; transition:background-image 1s; }
+  #velky .vArt { width:min(42vh, 34vw); aspect-ratio:1; border-radius:32px; flex:none; background:var(--karta2) center/cover no-repeat; display:flex; align-items:center; justify-content:center; font-size:20vh; box-shadow:0 40px 90px rgba(0,0,0,.65); }
+  #velky .vArt.siroky { width:min(70vh, 40vw); aspect-ratio:16/9; font-size:0; }
+  #velky .vInfo { flex:1; min-width:0; }
+  #velky .vStitek { display:flex; align-items:center; gap:18px; font-size:clamp(20px, 2vw, 34px); letter-spacing:.3em; text-transform:uppercase; color:var(--akc); font-weight:800; }
+  #velky .vStitek .eq { display:flex; gap:6px; align-items:flex-end; height:34px; }
+  #velky .vStitek .eq i { width:8px; }
+  #velky .vTitul { font-family:var(--serif); font-size:clamp(52px, 6.6vw, 132px); line-height:1.04; font-weight:700; margin:2.5vh 0 1.8vh; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; text-shadow:0 4px 30px rgba(0,0,0,.5); }
+  #velky .vInterpret { font-size:clamp(34px, 4.2vw, 80px); font-weight:700; line-height:1.1; color:#fff; opacity:.93; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #velky .vZdroj { font-size:clamp(22px, 2.1vw, 38px); color:var(--sed); margin-top:3.5vh; font-weight:600; }
+  #velky .vPrubeh { height:12px; background:rgba(255,255,255,.15); border-radius:6px; margin-top:3vh; max-width:900px; overflow:hidden; }
+  #velky .vPrubeh div { height:100%; width:0; background:var(--akc); border-radius:6px; transition:width .5s linear; }
+  #velky .vDalsi { font-size:clamp(20px, 1.8vw, 32px); color:var(--sed); margin-top:2.5vh; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #velky .vDalsi b { color:var(--txt); font-weight:600; }
+  #velky .vHodiny { position:absolute; top:4vh; right:5vw; font-family:var(--serif); font-size:clamp(44px, 5vw, 96px); font-weight:700; opacity:.9; }
+  #velky .vNapoveda { position:absolute; bottom:3vh; left:0; right:0; text-align:center; color:var(--sed); font-size:20px; opacity:.55; }
+  #pruhVidea { position:fixed; left:4vw; bottom:7vh; z-index:45; max-width:80vw; padding:2.2vh 5vw 2.2vh 2.2vw; border-left:8px solid var(--akc); border-radius:10px; background:linear-gradient(90deg, rgba(0,0,0,.82), rgba(0,0,0,.55) 70%, rgba(0,0,0,0)); pointer-events:none; opacity:0; transform:translateY(20px); transition:opacity .6s, transform .6s; }
+  #pruhVidea.ukaz { opacity:1; transform:none; }
+  #pruhVidea .pT { font-family:var(--serif); font-size:clamp(32px, 3.6vw, 68px); font-weight:700; line-height:1.1; }
+  #pruhVidea .pI { font-size:clamp(22px, 2.3vw, 42px); font-weight:600; opacity:.9; margin-top:6px; }
 </style>
 </head>
 <body>
@@ -253,6 +276,7 @@
         <span class="hlasPopis"><b>Hlasové ovládání</b><span id="stavText">vypnuto – klikněte pro zapnutí</span></span>
         <span class="miniMic"><i id="micLevel"></i></span>
       </button>
+      <button class="ikonaTl" id="velkyTl" title="Velký displej – co hraje">🖥</button>
       <button class="ikonaTl" id="nastaveniTl" title="Nastavení a nápověda">⚙</button>
       <button class="ikonaTl" id="celaAppTl" title="Celá obrazovka">⛶</button>
     </div>
@@ -343,6 +367,8 @@
 <aside class="suplik" id="nastaveniSuplik" hidden>
   <div class="shlava"><h3>Nastavení a nápověda</h3><button class="ikonaTl" data-zavri="nastaveniSuplik">✕</button></div>
   <div class="stelo nast">
+    <label>Velký displej „Teď hraje“ se ukáže po</label>
+    <select id="velkyPoSel"><option value="30">30 sekundách bez myši</option><option value="60">1 minutě bez myši</option><option value="120">2 minutách bez myši</option><option value="300">5 minutách bez myši</option><option value="0">nikdy (jen tlačítkem 🖥)</option></select>
     <label>Oslovení pro hlasové ovládání</label>
     <select id="citlivost"><option value="normalni">„Čůzo“</option><option value="vysoka">„Čůzo“ (citlivé)</option></select>
     <label>Město pro počasí</label>
@@ -363,6 +389,8 @@
 </aside>
 
 <div class="prekryv" id="prekryv" hidden><div class="kruh" id="kruh">🎙</div><div class="velky" id="prekryvText">Poslouchám…</div><div class="slysim" id="prekryvSlysim"></div><div class="odpocet"><div id="odpocet"></div></div></div>
+<div id="velky" hidden><div class="pozadi" id="vPozadi"></div><div class="vHodiny" id="vHodiny"></div><div class="vArt" id="vArt"></div><div class="vInfo"><div class="vStitek"><span class="eq"><i></i><i></i><i></i></span>Teď hraje</div><div class="vTitul" id="vTitul"></div><div class="vInterpret" id="vInterpret"></div><div class="vZdroj" id="vZdroj"></div><div class="vPrubeh" id="vPrubeh" hidden><div id="vPrubehPlny"></div></div><div class="vDalsi" id="vDalsi"></div></div><div class="vNapoveda">Pohněte myší – vrátí se ovládání</div></div>
+<div id="pruhVidea"><div class="pT" id="pvTitul"></div><div class="pI" id="pvInterpret"></div></div>
 <div id="toasty"></div>
 
 <script>
@@ -1968,7 +1996,9 @@ function obnovPanel() {
     if (d) { el('casTed').textContent = mmss(t); el('casCelk').textContent = mmss(d); el('pruhPlny').style.width = (t / d * 100) + '%'; }
   } else if (aktualni) {
     var c = BARVY_ST[aktualni] || ['#3a2a30', '#8c1d40'];
-    titul = nazevSt(aktualni); pod = '📻 Živé vysílání · ' + (POPIS_ST[aktualni] || '');
+    var cm = (typeof croMeta !== 'undefined' && croMeta[aktualni]) || {};
+    titul = cm.titul ? (cm.interpret ? cm.interpret + ' – ' : '') + cm.titul : nazevSt(aktualni);
+    pod = '📻 ' + (cm.titul ? nazevSt(aktualni) + ' · živě' : cm.porad ? nazevSt(aktualni) + ' · ' + cm.porad : 'Živé vysílání · ' + (POPIS_ST[aktualni] || ''));
     art.style.backgroundImage = 'linear-gradient(135deg,' + c[0] + ',' + c[1] + ')'; art.textContent = EMO_ST[aktualni] || '📻';
     el('tlHraj').textContent = '⏸'; el('prubeh').hidden = true;
   } else {
@@ -2041,6 +2071,116 @@ nastavHlasitost(nacist('hlasitost', 0.6));
 vykresliTl(); vykresliZanry(); vykresliInterprety(); vykresliNalady(); vykresliFilmy(); vykresliPortaly(); vykresliPosledni();
 ukazSekci(nacist('sekce', 'radio'));
 if (nacist('hlas', false)) { try { hlasZapni(true); } catch (e) {} }
+
+/* ===================== 3. 12. 2026 (Pavel): co hraje – velké a čitelné z dálky =====================
+   • Rozhlas (Radiožurnál, Dvojka, Jazz, Vltava) posílá interpreta a písničku – načítá se každých 20 s.
+   • YouTube: interpret a písnička z názvu videa.
+   • Po chvíli bez myši se ukáže velký displej „Teď hraje“ (u videa video přes celou obrazovku + pruh s názvem). */
+var croMeta = {};
+function nactiCroMeta() {
+  var s = STANICE.filter(function (x) { return x.id === aktualni; })[0]; if (!s || !s.cro) return;
+  var id = s.id;
+  icyNazev(s.url[0]).then(function (t) {
+    if (!t) return;
+    var d = t.split(/\s+-\s*/).map(function (x) { return x.trim(); }).filter(Boolean);   /* rozhlas posílá „NÁZEV - INTERPRET“ */
+    croMeta[id] = d.length >= 2 ? { titul: mala(d.slice(0, -1).join(' - ')), interpret: mala(d[d.length - 1]) } : (d.length ? { porad: d[0] } : {});
+  });
+}
+setInterval(function () { if (aktualni) nactiCroMeta(); }, 20000);
+var minulaSt = null;
+setInterval(function () { if (aktualni !== minulaSt) { minulaSt = aktualni; if (aktualni) nactiCroMeta(); } }, 500);
+function vycistiNazev(t) {
+  return String(t || '')
+    .replace(/\s*[\(\[\{][^\)\]\}]*(official|oficiál|video|audio|lyric|text|hd|4k|remaster|klip|clip|visuali|full album|celé album)[^\)\]\}]*[\)\]\}]/ig, '')
+    .replace(/\s+[|｜].*$/, '').replace(/\s*(official (music )?video|oficiální (video)?klip|videoklip)\s*$/i, '')
+    .replace(/\s+/g, ' ').trim();
+}
+function rozdelYt(t) {
+  t = vycistiNazev(t);
+  var m = t.split(/\s+[-–—]\s+/);
+  if (m.length >= 2) return { interpret: mala(m[0]), titul: mala(m.slice(1).join(' – ')) };
+  return { interpret: '', titul: t };
+}
+function coTedHraje() {
+  if (yt.aktivni) {
+    var v = yt.videa[yt.i] || {}, r = rozdelYt(yt.nazev || v.nazev), z = yt.zdroj || '';
+    if (!r.interpret && /^i:/.test(z)) r.interpret = z.slice(2);
+    var zdroj = /^i:/.test(z) ? '🎤 ' + z.slice(2) : /^n:/.test(z) ? '🍷 Nálada · ' + z.slice(2) : /^f:/.test(z) ? '🎬 Film' : '▶ YouTube';
+    if (yt.fronta && yt.videa.length > 1) zdroj += ' · ' + (yt.i + 1) + '. z ' + yt.videa.length;
+    var dv = yt.fronta && yt.videa[yt.i + 1], dr = dv ? rozdelYt(dv.nazev) : null;
+    return { druh: 'yt', id: 'yt' + (v.id || ''), titul: r.titul, interpret: r.interpret, zdroj: zdroj,
+      obr: v.id ? 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg' : '', dalsi: dr ? (dr.interpret ? dr.interpret + ' – ' : '') + dr.titul : '' };
+  }
+  if (aktualni) {
+    var m = croMeta[aktualni] || {}, st = nazevSt(aktualni);
+    if (m.titul) return { druh: 'radio', id: aktualni + m.titul, titul: m.titul, interpret: m.interpret, zdroj: '📻 ' + st };
+    if (m.porad) return { druh: 'radio', id: aktualni + m.porad, titul: st, interpret: m.porad, zdroj: '📻 Živé vysílání' };
+    return { druh: 'radio', id: aktualni, titul: st, interpret: POPIS_ST[aktualni] || '', zdroj: '📻 Živé vysílání' };
+  }
+  return null;
+}
+var velkyPo = +nacist('velkyPo', 60), posledniAkce = Date.now(), velkyOdkdy = 0, mysXY = null, pruhId = '', pruhT = null, bylaCela = false;
+function ukazVelky() { velkyOdkdy = Date.now(); el('velky').hidden = false; obnovVelky(); }
+function skryjVelky() { el('velky').hidden = true; }
+function aktivita(e) {
+  if (e.type === 'mousemove') {   /* drobné chvění myši nepočítat */
+    var xy = [e.clientX, e.clientY], p = mysXY; mysXY = xy;
+    if (p && Math.abs(p[0] - xy[0]) + Math.abs(p[1] - xy[1]) < 6) return;
+    if (Date.now() - velkyOdkdy < 1500) return;
+  }
+  posledniAkce = Date.now();
+  if (!el('velky').hidden) { skryjVelky(); if (e.type !== 'mousemove') { e.preventDefault(); e.stopPropagation(); } }
+  if (yt.autoCela) { yt.autoCela = false; if (yt.cela) ytCela(false); }
+}
+['mousemove', 'mousedown', 'keydown', 'wheel', 'touchstart'].forEach(function (t) { document.addEventListener(t, aktivita, true); });
+el('velky').addEventListener('click', function (e) { e.stopPropagation(); skryjVelky(); });
+setInterval(function () {
+  if (!velkyPo || !el('velky').hidden || yt.cela) return;
+  if (Date.now() - posledniAkce < velkyPo * 1000 || !necoHraje()) return;
+  if (!el('frontaSuplik').hidden || !el('nastaveniSuplik').hidden || !el('prekryv').hidden) return;
+  var a = document.activeElement; if (a && /INPUT|TEXTAREA/.test(a.tagName) && a.value) return;
+  if (yt.aktivni && !yt.jenZvuk) { yt.autoCela = true; ytCela(true); return; }   /* video: rovnou přes celou obrazovku */
+  ukazVelky();
+}, 2000);
+function obnovVelky() {
+  var i = coTedHraje();
+  if (!i) { skryjVelky(); return; }
+  var art = el('vArt');
+  el('vTitul').textContent = i.titul; el('vInterpret').textContent = i.interpret || ''; el('vZdroj').textContent = i.zdroj;
+  el('vDalsi').innerHTML = ''; if (i.dalsi) { el('vDalsi').textContent = 'Potom: '; var b = document.createElement('b'); b.textContent = i.dalsi; el('vDalsi').appendChild(b); }
+  if (i.druh === 'yt') {
+    art.classList.add('siroky'); art.textContent = ''; art.style.backgroundImage = i.obr ? 'url(' + i.obr + ')' : '';
+    el('vPozadi').style.backgroundImage = i.obr ? 'url(' + i.obr + ')' : '';
+    var d = 0, t = 0; try { d = yt.player.getDuration(); t = yt.player.getCurrentTime(); } catch (e) {}
+    el('vPrubeh').hidden = !d; if (d) el('vPrubehPlny').style.width = (t / d * 100) + '%';
+  } else {
+    var c = BARVY_ST[aktualni] || ['#3a2a30', '#8c1d40'];
+    art.classList.remove('siroky'); art.textContent = EMO_ST[aktualni] || '📻';
+    art.style.backgroundImage = 'linear-gradient(135deg,' + c[0] + ',' + c[1] + ')';
+    el('vPozadi').style.backgroundImage = 'linear-gradient(135deg,' + c[0] + ',' + c[1] + ')';
+    el('vPrubeh').hidden = true;
+  }
+  var n = new Date(); el('vHodiny').textContent = n.getHours() + ':' + dvoj(n.getMinutes());
+}
+/* pruh s názvem přes video na celé obrazovce – 15 s po začátku každé písničky */
+function obnovPruh() {
+  var cela = !!(yt.aktivni && yt.cela && !yt.jenZvuk), i = cela ? coTedHraje() : null;
+  if (!cela) { el('pruhVidea').classList.remove('ukaz'); bylaCela = false; return; }
+  if (i && (i.id !== pruhId || !bylaCela)) {
+    pruhId = i.id; bylaCela = true;
+    el('pvTitul').textContent = i.titul; el('pvInterpret').textContent = i.interpret || '';
+    el('pruhVidea').classList.add('ukaz'); clearTimeout(pruhT);
+    pruhT = setTimeout(function () { el('pruhVidea').classList.remove('ukaz'); }, 15000);
+  }
+}
+setInterval(function () { if (!el('velky').hidden) obnovVelky(); obnovPruh(); }, 500);
+el('velkyTl').onclick = function () {
+  if (!coTedHraje()) { oznam('Teď nic nehraje.'); return; }
+  if (yt.aktivni && !yt.jenZvuk) { ytCela(true); return; }
+  ukazVelky();
+};
+el('velkyPoSel').value = String(velkyPo);
+el('velkyPoSel').onchange = function () { velkyPo = +this.value; ulozit('velkyPo', velkyPo); oznam(velkyPo ? 'Velký displej se ukáže po ' + (velkyPo < 60 ? velkyPo + ' s' : velkyPo / 60 + ' min') + ' bez myši' : 'Velký displej se sám neukazuje'); };
 </script>
 </body>
 </html>
