@@ -2195,7 +2195,7 @@ el('velkyPoSel').onchange = function () { velkyPo = +this.value; ulozit('velkyPo
    Jen když název neznáme: stanice mimo Rozhlas, mixy z Nálady, videa bez „Interpret – Písnička“ nebo delší než 12 min. */
 var autoPoznat = +nacist('autoPoznat', 180), poznano = null, poznavaTed = false, minulyKlic = '', dalsiPokus = 0;
 function klicZdroje() { return aktualni ? 'r:' + aktualni : (yt.aktivni ? 'y:' + ((yt.videa[yt.i] || {}).id || '') : ''); }
-function poznanoPro() { return poznano && poznano.klic === klicZdroje() && Date.now() - poznano.kdy < 7 * 60000 ? poznano : null; }
+function poznanoPro() { return poznano && poznano.klic === klicZdroje() && Date.now() - poznano.kdy < 3 * 60000 ? poznano : null; }   /* 3. 12.: platí jen 3 min od posledního potvrzení – pak zmizí */
 function potrebaPoznat() {
   if (aktualni) { var s = STANICE.filter(function (x) { return x.id === aktualni; })[0] || {}; return !(s.cro && croMeta[aktualni] && croMeta[aktualni].titul); }
   if (yt.aktivni) {
@@ -2222,11 +2222,12 @@ function poznejPotichu() {
         .then(function (r) { clearTimeout(lim); return r.json(); })
         .then(function (o) {
           poznavaTed = false;
-          if (!o || !o.ok || !o.pisnicka || klic !== klicZdroje()) { log('🤖 písničku nepoznala'); return; }
+          if (!o || !o.ok || !o.pisnicka || klic !== klicZdroje()) { log('🤖 písničku nepoznala'); if (poznano && poznano.klic === klic) poznano = null; return; }   /* nepoznala = stará písnička už nehraje → schovat */
           var d = String(o.pisnicka).split(/\s+[-–—]\s+/);
           var nove = { klic: klic, kdy: Date.now(), jiste: !!o.jiste, interpret: d.length > 1 ? d[0].trim() : '', titul: (d.length > 1 ? d.slice(1).join(' – ') : d[0]).trim() };
           if (!poznano || poznano.titul !== nove.titul || poznano.klic !== klic) ulozPisnicku(o.pisnicka + (o.jiste ? '' : ' (?)'), aktualni ? nazevSt(aktualni) : 'YouTube');
           poznano = nove; log('🤖 ' + o.pisnicka);
+          dalsiPokus = Math.min(dalsiPokus, Date.now() + 90000);   /* 3. 12.: když něco ukazujeme, ověřit za 1,5 min, jestli to pořád hraje */
         })
         .catch(function () { poznavaTed = false; });
     }, 10000);
