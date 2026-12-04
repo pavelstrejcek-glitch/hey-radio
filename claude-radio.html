@@ -2040,10 +2040,10 @@ function ukazOSD() {
   o.style.opacity = '1';
   clearTimeout(osdT); osdT = setTimeout(function () { o.style.opacity = '0'; }, 1200);
 }
-function zmenHlasitostGestem(o) { nastavHlasitost(hlasitost + o); ukazOSD(); }
+function zmenHlasitostGestem(o) { nastavHlasitost(hlasitost + o); ukazOSD(); if (Date.now() - skrytoKdy < 20000 && el('velky').hidden) vratitVelky = true; }   /* 4. 12.: po změně hlasitosti tlačítky se displej vrátí */
 window.addEventListener('wheel', function (e) {
   var pinch = e.ctrlKey;                                    /* Mac: roztažení prsty přichází jako kolečko s Ctrl */
-  var nadListou = e.target.closest && e.target.closest('#lista, #osdHlas');
+  var nadListou = e.target.closest && e.target.closest('#lista, #osdHlas, #velky');
   if (!pinch && !nadListou) return;
   e.preventDefault();
   gestoSuma += pinch ? -e.deltaY * 4 : e.deltaY;          /* 2. 12. (Pavel): tah prsty dolů = tišeji, nahoru = hlasitěji */
@@ -2129,8 +2129,11 @@ function coTedHraje() {
 }
 var velkyPo = +nacist('velkyPo', 60), posledniAkce = Date.now(), velkyOdkdy = 0, mysXY = null, pruhId = '', pruhT = null, bylaCela = false;
 function ukazVelky() { velkyOdkdy = Date.now(); el('velky').hidden = false; obnovVelky(); }
-function skryjVelky() { el('velky').hidden = true; }
+var skrytoKdy = 0, vratitVelky = false;
+function skryjVelky() { if (!el('velky').hidden) skrytoKdy = Date.now(); el('velky').hidden = true; }
 function aktivita(e) {
+  if (e.type === 'wheel' || (e.type === 'keydown' && /^Arrow(Up|Down)$/.test(e.key))) return;   /* 4. 12.: změna hlasitosti displej „Teď hraje“ neschová */
+  if ((e.type === 'mousedown' || e.type === 'keydown') && !(e.target.closest && e.target.closest('.hlas'))) vratitVelky = false;   /* jiné kliknutí = chce ovládat */
   if (e.type === 'mousemove') {   /* drobné chvění myši nepočítat */
     var xy = [e.clientX, e.clientY], p = mysXY; mysXY = xy;
     if (p && Math.abs(p[0] - xy[0]) + Math.abs(p[1] - xy[1]) < 6) return;
@@ -2143,6 +2146,7 @@ function aktivita(e) {
 ['mousemove', 'mousedown', 'keydown', 'wheel', 'touchstart'].forEach(function (t) { document.addEventListener(t, aktivita, true); });
 el('velky').addEventListener('click', function (e) { e.stopPropagation(); skryjVelky(); });
 setInterval(function () {
+  if (vratitVelky && el('velky').hidden && Date.now() - posledniAkce > 3000) { vratitVelky = false; if (necoHraje() && !yt.cela) ukazVelky(); return; }
   if (!velkyPo || !el('velky').hidden || yt.cela) return;
   if (Date.now() - posledniAkce < velkyPo * 1000 || !necoHraje()) return;
   if (!el('frontaSuplik').hidden || !el('nastaveniSuplik').hidden || !el('prekryv').hidden) return;
