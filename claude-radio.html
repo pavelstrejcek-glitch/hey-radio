@@ -2245,6 +2245,22 @@ setInterval(function () {
 }, 5000);
 el('autoPoznatSel').value = String(autoPoznat);
 el('autoPoznatSel').onchange = function () { autoPoznat = +this.value; ulozit('autoPoznat', autoPoznat); dalsiPokus = Date.now() + 5000; oznam(autoPoznat ? 'AI bude poznávat písničky každé ' + autoPoznat / 60 + ' min' : 'Automatické poznávání písniček je vypnuté'); };
+
+/* ===================== 4. 12. 2026 (Pavel): gesto na zastavení =====================
+   Ťuknutí dvěma prsty na trackpad (= pravé tlačítko) kdekoli: hraje → zastaví, nehraje → pustí znovu. */
+function ukazZnak(ikona, text) {
+  ukazOSD();
+  var o = el('osdHlas');
+  o.innerHTML = '<div style="font-size:120px;line-height:1">' + ikona + '</div><div style="font-family:var(--serif);font-size:56px;font-weight:700;margin-top:14px">' + text + '</div>';
+}
+document.addEventListener('contextmenu', function (e) {
+  if (/INPUT|TEXTAREA/.test(e.target.tagName || '')) return;   /* v políčku nechat normální menu (vložit…) */
+  e.preventDefault();
+  var hralo = necoHraje() || (yt.aktivni && ytHrajeTed());
+  if (!hralo && !yt.aktivni && !posledni) { ukazZnak('🍷', 'Vyberte, co hrát'); return; }
+  hrajPauza();
+  ukazZnak(hralo ? '⏸' : '▶', hralo ? 'Zastaveno' : 'Hraje');
+}, true);
 </script>
 </body>
 </html>
